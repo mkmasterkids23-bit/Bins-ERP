@@ -1,0 +1,554 @@
+{
+  "settings": {
+    "siteTitle": "Bins ERP",
+    "siteDescription": "Pakistan's best enterprise resource planning solutions",
+    "headerLogo": "images/logo.png",
+    "headerDarkLogo": "images/dark-logo.png",
+    "heroLogo": "images/hero-logo.png",
+    "favicon": "images/favicon.ico",
+    "navItems": [
+      {
+        "label": "Company",
+        "href": "#about"
+      },
+      {
+        "label": "Docs",
+        "href": "docs.html"
+      },
+      {
+        "label": "Community",
+        "href": "community.html"
+      },
+      {
+        "label": "Our Clients",
+        "href": "our-clients.html"
+      }
+    ],
+    "heroContent": {
+      "badge": "Trusted by 500+ businesses",
+      "titleThin": "Automate Your",
+      "titleBold": "Business",
+      "subtitle": "We provide Pakistan's best enterprise resource planning solution, featuring many easy and affordable options.",
+      "ctaText": "Get Started",
+      "ctaLink": "#features",
+      "ghostText": "View Pricing",
+      "ghostLink": "#pricing"
+    },
+    "features": {
+      "label": "Features",
+      "title": "Designed to address your needs",
+      "items": [
+        {
+          "title": "2 Minutes Setup",
+          "desc": "Get your company's ERP system up and running in under 2 minutes.",
+          "color": "green"
+        },
+        {
+          "title": "User-Based Security",
+          "desc": "Grant specific permissions to users based on their roles and responsibilities.",
+          "color": "blue"
+        },
+        {
+          "title": "Comprehensive Reports & Backups",
+          "desc": "Get detailed insights and reliable backups to keep your data secure and up-to-date.",
+          "color": "purple"
+        },
+        {
+          "title": "Sleek Design, Intuitive Experience",
+          "desc": "Navigate with ease and manage your business effortlessly using our user-friendly interface.",
+          "color": "orange"
+        },
+        {
+          "title": "Access Anytime, Anywhere",
+          "desc": "Stay connected to your business no matter where you are, with our cloud-based access.",
+          "color": "pink"
+        },
+        {
+          "title": "Certified E-Invoicing",
+          "desc": "Officially integrated with trusted government and digital platforms for compliant operations.",
+          "color": "teal"
+        }
+      ]
+    },
+    "eInvoicing": {
+      "label": "Compliance",
+      "title": "Certified E-Invoicing Compliance",
+      "desc": "Bins ERP is officially integrated with trusted government and digital platforms, ensuring secure, compliant, and automated business operations."
+    },
+    "modules": {
+      "label": "Modules",
+      "title": "Modules of Bins ERP",
+      "desc": "The modules of Bins ERP are designed to help you manage your business operations efficiently.",
+      "items": [
+        {
+          "title": "Account Management",
+          "desc": "Effortlessly manage your financial accounts, track transactions, and generate reports."
+        },
+        {
+          "title": "Purchase Management",
+          "desc": "Streamline your purchasing process with automated workflows and detailed tracking."
+        },
+        {
+          "title": "Sales Management",
+          "desc": "Manage sales operations, track customer interactions, and close deals efficiently."
+        },
+        {
+          "title": "Inventory Management",
+          "desc": "Keep your inventory organized, track stock levels, and receive real-time updates."
+        },
+        {
+          "title": "Project Management",
+          "desc": "Plan, execute, and monitor projects to ensure they stay on track with timely progress updates."
+        },
+        {
+          "title": "HR Management",
+          "desc": "Handle employee records, manage payroll, and streamline HR processes for better productivity."
+        }
+      ]
+    },
+    "appSection": {
+      "label": "Mobile App",
+      "title": "Bins Order Booking",
+      "desc": "Bins ERP is a fast, reliable, and offline-friendly platform for managing customers, orders, payments, and field activities.",
+      "features": [
+        "Offline Data Storage",
+        "Customer Management",
+        "Product & Order Management",
+        "Payment Recovery",
+        "Live Location Tracking",
+        "Activity Summary",
+        "Easy & Clean UI"
+      ],
+      "stats": [
+        {
+          "value": "5K+",
+          "label": "Downloads"
+        },
+        {
+          "value": "500+",
+          "label": "Active Users"
+        },
+        {
+          "value": "1K+",
+          "label": "Daily Orders"
+        },
+        {
+          "value": "4.9★",
+          "label": "Rating"
+        }
+      ]
+    },
+    "aboutSection": {
+      "label": "About Us",
+      "title": "Our mission is to provide businesses with intuitive, powerful tools that enhance decision-making and operational efficiency.",
+      "desc": "Through our ERP platform, we help companies of all sizes optimize their processes, reduce costs, and unlock new opportunities for growth.",
+      "stats": [
+        {
+          "value": "500+",
+          "label": "Active Users"
+        },
+        {
+          "value": "200+",
+          "label": "Reviews"
+        },
+        {
+          "value": "300+",
+          "label": "Downloads"
+        },
+        {
+          "value": "4.5+",
+          "label": "Rating"
+        }
+      ]
+    },
+    "pricing": {
+      "label": "Pricing",
+      "title": "Pricing Based on Your Success",
+      "desc": "We offer a single price for all our services. We believe that pricing is a critical component of any successful business.",
+      "plans": [
+        {
+          "title": "Lifetime License Access For Offline Users",
+          "desc": "Unlimited Users - Works entirely without internet.",
+          "price": "PKR 55,000",
+          "period": "One-time payment",
+          "btnText": "Download Now",
+          "btnLink": "#",
+          "features": [
+            "No limits",
+            "No monthly fees",
+            "Just freedom"
+          ]
+        },
+        {
+          "title": "Yearly Plan",
+          "desc": "Unlock savings with an annual commitment!",
+          "price": "PKR 17,399",
+          "period": "per user / year",
+          "btnText": "Get Started Now",
+          "btnLink": "#contact",
+          "badge": "45% OFF",
+          "featured": true,
+          "features": [
+            "Cloud access",
+            "Regular updates",
+            "Priority support"
+          ]
+        },
+        {
+          "title": "5 Years Cloud Base",
+          "desc": "One-time payment for 5 years of cloud access with updates & support.",
+          "price": "PKR 79,999",
+          "period": "one user / 5 years",
+          "btnText": "Get 5 Years Access",
+          "btnLink": "#",
+          "features": [
+            "5 years access",
+            "All updates included",
+            "Full support"
+          ]
+        }
+      ]
+    },
+    "testimonials": {
+      "label": "Testimonials",
+      "title": "What our users say",
+      "desc": "From intuitive design to powerful features, Bins ERP has become an essential ERP for users around the world.",
+      "items": [
+        {
+          "text": "This ERP revolutionized our operations, streamlining finance and inventory. The cloud-based platform keeps us productive, even remotely.",
+          "name": "Briana Patton",
+          "role": "Operations Manager"
+        },
+        {
+          "text": "Implementing this ERP was smooth and quick. The customizable, user-friendly interface made team training effortless.",
+          "name": "Bilal Ahmed",
+          "role": "IT Manager"
+        },
+        {
+          "text": "The support team is exceptional, guiding us through setup and providing ongoing assistance, ensuring our satisfaction.",
+          "name": "Saman Malik",
+          "role": "Customer Support Lead"
+        },
+        {
+          "text": "This ERP's seamless integration enhanced our business operations and efficiency. Highly recommend for its intuitive interface.",
+          "name": "Omar Raza",
+          "role": "CEO"
+        },
+        {
+          "text": "Its robust features and quick support have transformed our workflow, making us significantly more efficient.",
+          "name": "Zainab Hussain",
+          "role": "Project Manager"
+        },
+        {
+          "text": "The smooth implementation exceeded expectations. It streamlined processes, improving overall business performance.",
+          "name": "Aliza Khan",
+          "role": "Business Analyst"
+        },
+        {
+          "text": "Our business functions improved with a user-friendly design and positive customer feedback.",
+          "name": "Farhan Siddiqui",
+          "role": "Marketing Director"
+        },
+        {
+          "text": "They delivered a solution that exceeded expectations, understanding our needs and enhancing our operations.",
+          "name": "Sana Sheikh",
+          "role": "Sales Manager"
+        },
+        {
+          "text": "Using this ERP, our online presence and conversions significantly improved, boosting business performance.",
+          "name": "Hassan Ali",
+          "role": "E-commerce Manager"
+        }
+      ]
+    },
+    "ctaSection": {
+      "title": "Start for Free Today!",
+      "desc": "Begin your 6-day free trial today to fully explore and experience all the features and benefits we offer."
+    },
+    "footerText": "© Bins ERP. All rights reserved 2026",
+    "sections": {}
+  },
+  "trial_requests": [],
+  "clients": [
+    {
+      "name": "Samtek",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/samtek.png",
+      "website": "",
+      "featured": true,
+      "id": 1,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "ASK",
+      "industry": "trading",
+      "logo_url": "images/clients/ask.png",
+      "website": "",
+      "featured": true,
+      "id": 2,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Mehak Food",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/mehak-food.png",
+      "website": "",
+      "featured": true,
+      "id": 3,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Safa",
+      "industry": "trading",
+      "logo_url": "images/clients/safa.png",
+      "website": "",
+      "featured": true,
+      "id": 4,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "NORPAK",
+      "industry": "distributor",
+      "logo_url": "images/clients/norpak.png",
+      "website": "",
+      "featured": true,
+      "id": 5,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Shercon",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/shercon.png",
+      "website": "",
+      "featured": true,
+      "id": 6,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "ITPK",
+      "industry": "trading",
+      "logo_url": "images/clients/itpk.png",
+      "website": "",
+      "featured": true,
+      "id": 7,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Siduque and Son",
+      "industry": "construction",
+      "logo_url": "images/clients/siduque.png",
+      "website": "",
+      "featured": true,
+      "id": 8,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "SATCO",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/satco.png",
+      "website": "",
+      "featured": true,
+      "id": 9,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Hydrotech",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/hydrotech.jpeg",
+      "website": "",
+      "featured": true,
+      "id": 10,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Dar Ul Ehsan",
+      "industry": "trading",
+      "logo_url": "images/clients/dar-ul-ehsan.jpeg",
+      "website": "",
+      "featured": true,
+      "id": 11,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "ZRA",
+      "industry": "construction",
+      "logo_url": "images/clients/zra.jpeg",
+      "website": "",
+      "featured": true,
+      "id": 12,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "LB",
+      "industry": "distributor",
+      "logo_url": "images/clients/lb.png",
+      "website": "",
+      "featured": true,
+      "id": 13,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Al Asr",
+      "industry": "trading",
+      "logo_url": "images/clients/al-asr.png",
+      "website": "",
+      "featured": true,
+      "id": 14,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Law",
+      "industry": "construction",
+      "logo_url": "images/clients/law.png",
+      "website": "",
+      "featured": true,
+      "id": 15,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Parle",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/parle.png",
+      "website": "",
+      "featured": true,
+      "id": 16,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Amina",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/amina.jpeg",
+      "website": "",
+      "featured": true,
+      "id": 17,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "AR",
+      "industry": "trading",
+      "logo_url": "images/clients/ar.png",
+      "website": "",
+      "featured": true,
+      "id": 18,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Al Aziz Traders",
+      "industry": "trading",
+      "logo_url": "images/clients/al-aziz.jpeg",
+      "website": "",
+      "featured": true,
+      "id": 19,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Autonic",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/autonic.jpeg",
+      "website": "",
+      "featured": true,
+      "id": 20,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Takmeel",
+      "industry": "construction",
+      "logo_url": "images/clients/takmeel.jpeg",
+      "website": "",
+      "featured": true,
+      "id": 21,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Rukhsar",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/rukhsar.jpeg",
+      "website": "",
+      "featured": true,
+      "id": 22,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "name": "Alhadeed Tech",
+      "industry": "manufacturing",
+      "logo_url": "images/clients/alhadeed.png",
+      "website": "",
+      "featured": true,
+      "id": 23,
+      "created_at": "2026-12-02T05:55:35.828Z"
+    }
+  ],
+  "community_posts": [
+    {
+      "title": "Introducing Bins ERP 2.0 - Enhanced Features",
+      "category": "Announcements",
+      "summary": "We are excited to announce the launch of Bins ERP 2.0 with enhanced features including improved inventory management, real-time analytics, and seamless integration with FBR digital invoicing.",
+      "content": "Bins ERP 2.0 brings faster multi-warehouse reconciliation, real-time financial dashboards, and turnkey FBR Digital Invoicing integration.",
+      "author": "Bins ERP Team",
+      "id": 1,
+      "published_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "title": "How to Streamline Your Purchase Management",
+      "category": "Tips & Tricks",
+      "summary": "Learn how to optimize your purchase management workflow with Bins ERP. From vendor management to purchase orders, discover the best practices for efficient procurement.",
+      "content": "Automate purchase requisitions, vendor price comparisons, GRNs, and 3-way invoice matching directly inside the Purchase module.",
+      "author": "Product Ops",
+      "id": 2,
+      "published_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "title": "FBR Digital Invoicing Integration Guide",
+      "category": "Updates",
+      "summary": "Step-by-step guide to setting up FBR digital invoicing integration with Bins ERP. Ensure compliance with Pakistan's tax regulations while automating your invoicing process.",
+      "content": "Configure your NTN/STRN credentials once and automatically transmit compliant digital invoices with QR verification codes.",
+      "author": "Compliance Engineering",
+      "id": 3,
+      "published_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "title": "Inventory Management Best Practices",
+      "category": "Tips & Tricks",
+      "summary": "Master your inventory with these proven strategies. Learn about stock optimization, reorder points, and how to use Bins ERP's inventory reports for better decision-making.",
+      "content": "Use minimum stock alerts, batch tracking, and warehouse transfer approvals to eliminate dead stock and stockouts.",
+      "author": "Supply Chain Team",
+      "id": 4,
+      "published_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "title": "Bins ERP Mobile App - Order Booking on the Go",
+      "category": "Announcements",
+      "summary": "Download our new mobile app for order booking. Sales representatives can now place orders directly from their phones, with automatic sync to the main ERP system.",
+      "content": "Built with offline-first local storage and live field route tracking so sales reps never miss an order even in low-connectivity zones.",
+      "author": "Mobile Team",
+      "id": 5,
+      "published_at": "2026-12-02T05:55:35.828Z"
+    },
+    {
+      "title": "HR Module - New Features for Employee Management",
+      "category": "Updates",
+      "summary": "Explore the new features in our HR module including employee categories, department management, and comprehensive workforce analytics for better human resource planning.",
+      "content": "Manage attendance, shifts, payroll runs, deductions, and employee loan ledgers from one unified HR console.",
+      "author": "HR Solutions Team",
+      "id": 6,
+      "published_at": "2026-12-02T05:55:35.828Z"
+    }
+  ],
+  "media_assets": [],
+  "sessions": [
+    {
+      "token": "bins-959cbc1b25c1a8306cd3e93bac425deb29953c8e6d15a1b9",
+      "expires_at": "2026-12-09T05:56:10.796Z"
+    },
+    {
+      "token": "bins-9314b4b08698bf972f356c3795205d58f9577cf2eb58c1ef",
+      "expires_at": "2026-12-09T05:58:08.529Z"
+    }
+  ],
+  "nextId": {
+    "trial_requests": 3,
+    "clients": 25,
+    "community_posts": 8,
+    "media_assets": 1
+  }
+}
