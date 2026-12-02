@@ -1,8 +1,6 @@
+.vercel
 node_modules/
-build/
-dist/
-coverage/
-.DS_Store
-*.log
-.env*
-!.env.example
+.env*.local
+.env.production
+.env
+data/admin-credentials.json

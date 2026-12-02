@@ -1,440 +1,811 @@
 import 'dotenv/config';
-import express, { Request, Response, NextFunction } from 'express';
-import fs from 'fs';
-import path from 'path';
+import express, { type Request, type Response, type NextFunction } from 'express';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
 import { IncomingForm } from 'formidable';
-import { db } from './server/db.ts';
+import { Pool } from 'pg';
 
 const PORT = Number(process.env.PORT) || 3000;
-const SITE_DIR = path.resolve(process.cwd(), 'site');
+const ROOT_DIR = process.cwd();
+const DATA_DIR = path.join(ROOT_DIR, 'data');
+const SETTINGS_FILE = process.env.SITE_SETTINGS_FILE || path.join(DATA_DIR, 'site-settings.json');
+const CREDENTIALS_FILE = process.env.ADMIN_CREDENTIALS_FILE || path.join(DATA_DIR, 'admin-credentials.json');
+const UPLOADS_DIR = path.join(ROOT_DIR, 'uploads');
 
-function getAdminPassword(): string {
-  const configured = process.env.ADMIN_PASSWORD?.trim();
-  return configured || 'admin123';
+const SESSION_TTL_SECONDS = 8 * 60 * 60;
+const PASSWORD_MIN_LENGTH = 14;
+const PASSWORD_MAX_LENGTH = 128;
+const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
+const LOCAL_COOKIE = 'bins_admin_session';
+const SECURE_COOKIE = '__Host-bins_admin_session';
+
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/gif',
+  'image/jpeg',
+  'image/png',
+  'image/svg+xml',
+  'image/webp',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
+]);
+
+const EXT_TO_MIME: Record<string, string> = {
+  '.gif': 'image/gif',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+};
+
+const MIME_TO_EXT: Record<string, string> = {
+  'image/gif': '.gif',
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/svg+xml': '.svg',
+  'image/webp': '.webp',
+  'image/x-icon': '.ico',
+  'image/vnd.microsoft.icon': '.ico',
+};
+
+type JsonObject = Record<string, any>;
+
+const memorySessions = new Map<string, number>();
+
+type SettingsSchema = 'singleton' | 'id_data' | null;
+let dbPool: Pool | null = null;
+let dbAvailable = false;
+let dbInitAttempted = false;
+let settingsSchema: SettingsSchema = null;
+
+function ensureDirs(): void {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-function extractToken(req: Request): string | undefined {
+function readJsonFileSync<T>(filePath: string, fallback: T): T {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonFileSync(filePath: string, data: unknown): void {
+  ensureDirs();
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function hashSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+function validateStrongPassword(password: unknown): password is string {
+  if (
+    typeof password !== 'string' ||
+    password.length < PASSWORD_MIN_LENGTH ||
+    password.length > PASSWORD_MAX_LENGTH
+  ) {
+    return false;
+  }
+  const normalized = password.toLowerCase();
+  return !['admin123', 'password', 'qwerty'].some((weak) => normalized.includes(weak));
+}
+
+function hashPassword(password: string): Promise<string> {
+  const salt = crypto.randomBytes(16);
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(
+      password,
+      salt,
+      64,
+      { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 },
+      (error, derivedKey) => {
+        if (error) return reject(error);
+        resolve(`scrypt$16384$8$1$${salt.toString('hex')}$${derivedKey.toString('hex')}`);
+      }
+    );
+  });
+}
+
+function verifyPasswordHash(password: string, encodedHash: string): Promise<boolean> {
+  if (typeof password !== 'string' || typeof encodedHash !== 'string') {
+    return Promise.resolve(false);
+  }
+  const [algorithm, n, r, p, saltHex, keyHex] = encodedHash.split('$');
+  if (
+    algorithm !== 'scrypt' ||
+    n !== '16384' ||
+    r !== '8' ||
+    p !== '1' ||
+    !/^[a-f0-9]{32}$/i.test(saltHex || '') ||
+    !/^[a-f0-9]{128}$/i.test(keyHex || '')
+  ) {
+    return Promise.resolve(false);
+  }
+  const salt = Buffer.from(saltHex, 'hex');
+  const expectedKey = Buffer.from(keyHex, 'hex');
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(
+      password,
+      salt,
+      expectedKey.length,
+      { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 },
+      (error, derivedKey) => {
+        if (error) return reject(error);
+        resolve(crypto.timingSafeEqual(expectedKey, derivedKey));
+      }
+    );
+  });
+}
+
+function timingSafeStringMatch(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+async function initDbIfConfigured(): Promise<void> {
+  if (dbInitAttempted) return;
+  dbInitAttempted = true;
+
+  const connStr = process.env.DATABASE_URL || process.env.INSFORGE_DATABASE_URL;
+  if (!connStr) return;
+
+  try {
+    const pool = new Pool({
+      connectionString: connStr,
+      max: 5,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 3000,
+    });
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS admin_auth_credentials (
+        singleton SMALLINT PRIMARY KEY CHECK (singleton = 1),
+        password_hash TEXT NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE TABLE IF NOT EXISTS admin_auth_sessions (
+        session_hash CHAR(64) PRIMARY KEY,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        expires_at TIMESTAMPTZ NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS admin_auth_sessions_expires_at_idx
+        ON admin_auth_sessions (expires_at);
+      CREATE TABLE IF NOT EXISTS site_uploads (
+        id UUID PRIMARY KEY,
+        content_type TEXT NOT NULL,
+        content BYTEA NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+    `);
+
+    const colsResult = await pool.query<{ column_name: string }>(
+      `SELECT column_name
+       FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'site_settings'`
+    );
+    const colNames = new Set(colsResult.rows.map((r) => r.column_name));
+
+    if (colNames.size === 0) {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS site_settings (
+          singleton SMALLINT PRIMARY KEY CHECK (singleton = 1),
+          settings JSONB NOT NULL DEFAULT '{}'::jsonb,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+      `);
+      settingsSchema = 'singleton';
+    } else if (colNames.has('singleton') && colNames.has('settings')) {
+      settingsSchema = 'singleton';
+    } else if (colNames.has('id') && colNames.has('data')) {
+      settingsSchema = 'id_data';
+    }
+
+    dbPool = pool;
+    dbAvailable = true;
+
+    const defaultSettings = readJsonFileSync<JsonObject>(SETTINGS_FILE, {});
+    if (settingsSchema === 'singleton') {
+      const existing = await pool.query('SELECT settings FROM site_settings WHERE singleton = 1');
+      if (!existing.rows.length && Object.keys(defaultSettings).length > 0) {
+        await pool.query(
+          'INSERT INTO site_settings (singleton, settings) VALUES (1, $1::jsonb) ON CONFLICT (singleton) DO NOTHING',
+          [JSON.stringify(defaultSettings)]
+        );
+      }
+    } else if (settingsSchema === 'id_data') {
+      const existing = await pool.query('SELECT data FROM site_settings WHERE id = $1', ['default']);
+      if (!existing.rows.length && Object.keys(defaultSettings).length > 0) {
+        await pool.query(
+          'INSERT INTO site_settings (id, data) VALUES ($1, $2::jsonb) ON CONFLICT (id) DO NOTHING',
+          ['default', JSON.stringify(defaultSettings)]
+        );
+      }
+    }
+  } catch (error) {
+    console.warn('Database unavailable, falling back to local JSON/file storage.');
+    dbPool = null;
+    dbAvailable = false;
+    settingsSchema = null;
+  }
+}
+
+async function readSettings(): Promise<JsonObject> {
+  await initDbIfConfigured();
+  if (dbAvailable && dbPool && settingsSchema) {
+    try {
+      if (settingsSchema === 'singleton') {
+        const res = await dbPool.query<{ settings: JsonObject }>(
+          'SELECT settings FROM site_settings WHERE singleton = 1'
+        );
+        if (res.rows[0]?.settings) return res.rows[0].settings;
+      } else {
+        const res = await dbPool.query<{ data: JsonObject }>(
+          'SELECT data FROM site_settings WHERE id = $1',
+          ['default']
+        );
+        if (res.rows[0]?.data) return res.rows[0].data;
+      }
+    } catch {
+      // Fall back to file
+    }
+  }
+  return readJsonFileSync<JsonObject>(SETTINGS_FILE, {});
+}
+
+async function writeSettings(nextSettings: JsonObject): Promise<JsonObject> {
+  await initDbIfConfigured();
+  writeJsonFileSync(SETTINGS_FILE, nextSettings);
+  if (dbAvailable && dbPool && settingsSchema) {
+    try {
+      if (settingsSchema === 'singleton') {
+        await dbPool.query(
+          `INSERT INTO site_settings (singleton, settings)
+           VALUES (1, $1::jsonb)
+           ON CONFLICT (singleton) DO UPDATE
+           SET settings = EXCLUDED.settings, updated_at = now()`,
+          [JSON.stringify(nextSettings)]
+        );
+      } else {
+        await dbPool.query(
+          `INSERT INTO site_settings (id, data)
+           VALUES ($1, $2::jsonb)
+           ON CONFLICT (id) DO UPDATE
+           SET data = EXCLUDED.data, updated_at = now()`,
+          ['default', JSON.stringify(nextSettings)]
+        );
+      }
+    } catch {
+      // File already updated
+    }
+  }
+  return nextSettings;
+}
+
+async function getStoredPasswordHash(): Promise<string | null> {
+  await initDbIfConfigured();
+  if (dbAvailable && dbPool) {
+    try {
+      const res = await dbPool.query<{ password_hash: string }>(
+        'SELECT password_hash FROM admin_auth_credentials WHERE singleton = 1'
+      );
+      if (res.rows[0]?.password_hash) return res.rows[0].password_hash;
+    } catch {
+      // Fall back to file
+    }
+  }
+  const creds = readJsonFileSync<{ passwordHash?: string } | null>(CREDENTIALS_FILE, null);
+  return creds && typeof creds.passwordHash === 'string' ? creds.passwordHash : null;
+}
+
+async function savePasswordHash(passwordHash: string): Promise<void> {
+  await initDbIfConfigured();
+  writeJsonFileSync(CREDENTIALS_FILE, {
+    passwordHash,
+    updatedAt: new Date().toISOString(),
+  });
+  if (dbAvailable && dbPool) {
+    try {
+      await dbPool.query(
+        `INSERT INTO admin_auth_credentials (singleton, password_hash)
+         VALUES (1, $1)
+         ON CONFLICT (singleton) DO UPDATE
+         SET password_hash = EXCLUDED.password_hash, updated_at = now()`,
+        [passwordHash]
+      );
+    } catch {
+      // File already updated
+    }
+  }
+}
+
+async function createSessionToken(): Promise<string> {
+  await initDbIfConfigured();
+  const token = crypto.randomBytes(32).toString('base64url');
+  const exp = Date.now() + SESSION_TTL_SECONDS * 1000;
+  memorySessions.set(hashSessionToken(token), exp);
+
+  if (dbAvailable && dbPool) {
+    try {
+      await dbPool.query(
+        `INSERT INTO admin_auth_sessions (session_hash, expires_at)
+         VALUES ($1, now() + ($2 * interval '1 second'))`,
+        [hashSessionToken(token), SESSION_TTL_SECONDS]
+      );
+      await dbPool.query('DELETE FROM admin_auth_sessions WHERE expires_at <= now()');
+    } catch {
+      // Memory session still valid
+    }
+  }
+  return token;
+}
+
+async function isValidSession(token: string | null): Promise<boolean> {
+  if (!token || !/^[A-Za-z0-9_-]{30,80}$/.test(token)) return false;
+  const hashed = hashSessionToken(token);
+  const memExp = memorySessions.get(hashed);
+  if (memExp && memExp > Date.now()) return true;
+  if (memExp && memExp <= Date.now()) memorySessions.delete(hashed);
+
+  await initDbIfConfigured();
+  if (dbAvailable && dbPool) {
+    try {
+      const res = await dbPool.query(
+        'SELECT 1 FROM admin_auth_sessions WHERE session_hash = $1 AND expires_at > now()',
+        [hashed]
+      );
+      if (res.rowCount && res.rowCount > 0) {
+        memorySessions.set(hashed, Date.now() + SESSION_TTL_SECONDS * 1000);
+        return true;
+      }
+    } catch {
+      // Ignore DB lookup errors
+    }
+  }
+  return false;
+}
+
+async function revokeSession(token: string | null): Promise<void> {
+  if (!token) return;
+  const hashed = hashSessionToken(token);
+  memorySessions.delete(hashed);
+  await initDbIfConfigured();
+  if (dbAvailable && dbPool) {
+    try {
+      await dbPool.query('DELETE FROM admin_auth_sessions WHERE session_hash = $1', [hashed]);
+    } catch {
+      // Ignore
+    }
+  }
+}
+
+async function revokeAllSessions(): Promise<void> {
+  memorySessions.clear();
+  await initDbIfConfigured();
+  if (dbAvailable && dbPool) {
+    try {
+      await dbPool.query('DELETE FROM admin_auth_sessions');
+    } catch {
+      // Ignore
+    }
+  }
+}
+
+function getSessionToken(req: Request): string | null {
   const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    return authHeader.slice(7).trim();
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) return bearer;
   }
-  const headerToken = req.headers['x-admin-token'];
-  if (typeof headerToken === 'string' && headerToken.trim()) {
-    return headerToken.trim();
+  const cookies = (req.headers.cookie || '').split(';');
+  for (const cookie of cookies) {
+    const sep = cookie.indexOf('=');
+    if (sep < 0) continue;
+    const name = cookie.slice(0, sep).trim();
+    if (name === LOCAL_COOKIE || name === SECURE_COOKIE) {
+      return cookie.slice(sep + 1).trim();
+    }
   }
-  return undefined;
+  return null;
+}
+
+function isHttpsRequest(req: Request): boolean {
+  const proto = req.headers['x-forwarded-proto'];
+  if (typeof proto === 'string' && proto.split(',')[0].trim() === 'https') return true;
+  return Boolean(req.secure);
+}
+
+function setSessionCookie(req: Request, res: Response, token: string, maxAge = SESSION_TTL_SECONDS): void {
+  const https = isHttpsRequest(req);
+  const cookieAttrs = https
+    ? `Path=/; HttpOnly; SameSite=None; Secure; Max-Age=${maxAge}`
+    : `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
+  res.setHeader('Set-Cookie', `${LOCAL_COOKIE}=${token}; ${cookieAttrs}`);
+}
+
+function parseMultipartUpload(req: Request): Promise<{ mimetype: string; buffer: Buffer; ext: string }> {
+  return new Promise((resolve, reject) => {
+    const ct = req.headers['content-type'] || '';
+    if (ct.includes('multipart/form-data')) {
+      const form = new IncomingForm({
+        maxFiles: 1,
+        maxFileSize: MAX_UPLOAD_BYTES,
+        multiples: false,
+      });
+      form.parse(req, async (err, _fields, files) => {
+        if (err) return reject(err);
+        const uploaded = files.file;
+        const file = Array.isArray(uploaded) ? uploaded[0] : uploaded;
+        if (!file) {
+          return reject(Object.assign(new Error('Choose an image to upload.'), { statusCode: 400 }));
+        }
+        try {
+          const mimetype = file.mimetype || 'application/octet-stream';
+          if (file.size > MAX_UPLOAD_BYTES || !ALLOWED_IMAGE_TYPES.has(mimetype)) {
+            return reject(
+              Object.assign(new Error('Upload a supported image no larger than 3 MB.'), { statusCode: 400 })
+            );
+          }
+          const buffer = await fsp.readFile(file.filepath);
+          const ext = MIME_TO_EXT[mimetype] || path.extname(file.originalFilename || '') || '.bin';
+          resolve({ mimetype, buffer, ext });
+        } catch (readErr) {
+          reject(readErr);
+        } finally {
+          if (file.filepath) await fsp.unlink(file.filepath).catch(() => {});
+        }
+      });
+      return;
+    }
+
+    const chunks: Buffer[] = [];
+    let total = 0;
+    req.on('data', (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > MAX_UPLOAD_BYTES) {
+        req.destroy();
+        reject(Object.assign(new Error('Image must be no larger than 3 MB.'), { statusCode: 413 }));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      const buffer = Buffer.concat(chunks);
+      const mimetype = ct.split(';')[0].trim() || 'application/octet-stream';
+      const ext = MIME_TO_EXT[mimetype] || '.bin';
+      resolve({ mimetype, buffer, ext });
+    });
+    req.on('error', reject);
+  });
 }
 
 async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const token = extractToken(req);
-    const valid = await db.verifySession(token);
-    if (!valid) {
-      res.status(401).json({ success: false, error: 'Unauthorized: valid admin session required' });
-      return;
-    }
-    next();
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Auth verification failed' });
+  const token = getSessionToken(req);
+  if (!(await isValidSession(token))) {
+    res.status(401).json({ success: false, error: 'Authentication required.' });
+    return;
   }
+  next();
 }
 
 const app = express();
 app.set('etag', false);
+app.set('trust proxy', true);
 
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Token');
-  if (req.path.startsWith('/api/') && !req.path.startsWith('/api/media/')) {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
+app.use('/api', (req, res, next) => {
+  if (!req.path.startsWith('/uploads/')) {
+    res.setHeader('Cache-Control', 'no-store');
   }
-  if (req.method === 'OPTIONS') {
-    res.sendStatus(204);
+  next();
+});
+
+const jsonParser = express.json({ limit: '1mb' });
+
+app.post('/api/login', jsonParser, async (req, res) => {
+  try {
+    const password = req.body?.password;
+    if (typeof password !== 'string' || password.length === 0 || password.length > PASSWORD_MAX_LENGTH) {
+      res.status(400).json({ success: false, error: 'Enter a valid password.' });
+      return;
+    }
+
+    const storedHash = await getStoredPasswordHash();
+    let valid = false;
+    if (storedHash) {
+      valid = await verifyPasswordHash(password, storedHash);
+    } else {
+      const expectedPassword = process.env.ADMIN_PASSWORD || 'admin123';
+      valid = timingSafeStringMatch(password, expectedPassword);
+    }
+
+    if (!valid) {
+      res.status(401).json({ success: false, error: 'Invalid password. Try again.' });
+      return;
+    }
+
+    const token = await createSessionToken();
+    setSessionCookie(req, res, token);
+    res.status(200).json({ success: true, token });
+  } catch (error) {
+    console.error('Admin login error:', error);
+    res.status(500).json({ success: false, error: 'Login failed.' });
+  }
+});
+
+app.get('/api/admin/session', async (req, res) => {
+  const token = getSessionToken(req);
+  if (!(await isValidSession(token))) {
+    res.status(401).json({ success: false, error: 'Not signed in.' });
+    return;
+  }
+  res.status(200).json({ success: true });
+});
+
+app.post('/api/admin/logout', async (req, res) => {
+  const token = getSessionToken(req);
+  await revokeSession(token);
+  setSessionCookie(req, res, '', 0);
+  res.status(200).json({ success: true });
+});
+
+app.post('/api/admin/change-password', jsonParser, async (req, res) => {
+  try {
+    const token = getSessionToken(req);
+    if (!(await isValidSession(token))) {
+      res.status(401).json({ success: false, error: 'Authentication required.' });
+      return;
+    }
+
+    const currentPassword = req.body?.currentPassword;
+    const newPassword = req.body?.newPassword;
+    if (!validateStrongPassword(newPassword)) {
+      res.status(400).json({
+        success: false,
+        error: `Use a unique password between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH} characters.`,
+      });
+      return;
+    }
+
+    const storedHash = await getStoredPasswordHash();
+    let currentMatches = false;
+    if (storedHash) {
+      currentMatches = typeof currentPassword === 'string' && (await verifyPasswordHash(currentPassword, storedHash));
+    } else {
+      const expected = process.env.ADMIN_PASSWORD || 'admin123';
+      currentMatches = typeof currentPassword === 'string' && timingSafeStringMatch(currentPassword, expected);
+    }
+
+    if (!currentMatches) {
+      res.status(401).json({ success: false, error: 'Current password is incorrect.' });
+      return;
+    }
+    if (storedHash && (await verifyPasswordHash(newPassword, storedHash))) {
+      res.status(400).json({ success: false, error: 'Choose a password you have not used here.' });
+      return;
+    }
+
+    const nextHash = await hashPassword(newPassword);
+    await savePasswordHash(nextHash);
+    await revokeAllSessions();
+    const newToken = await createSessionToken();
+    setSessionCookie(req, res, newToken);
+    res.status(200).json({ success: true });
+  } catch (error) {
+    console.error('Change password error:', error);
+    res.status(503).json({ success: false, error: 'Password service is temporarily unavailable.' });
+  }
+});
+
+app.get('/api/settings', async (_req, res) => {
+  try {
+    const settings = await readSettings();
+    res.status(200).json(settings);
+  } catch (error) {
+    console.error('Load settings error:', error);
+    res.status(503).json({ success: false, error: 'Site settings are temporarily unavailable.' });
+  }
+});
+
+app.post('/api/settings', requireAdmin, jsonParser, async (req, res) => {
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    res.status(400).json({ success: false, error: 'Settings must be a JSON object.' });
+    return;
+  }
+  try {
+    const current = await readSettings();
+    const merged = Object.assign({}, current, body);
+    await writeSettings(merged);
+    res.status(200).json({ success: true, settings: merged });
+  } catch (error) {
+    console.error('Save settings error:', error);
+    res.status(503).json({ success: false, error: 'Site settings could not be saved.' });
+  }
+});
+
+app.post('/api/settings/update', requireAdmin, jsonParser, async (req, res) => {
+  try {
+    const settings = await readSettings();
+    const { key, value } = req.body || {};
+    if (typeof key === 'string' && key && value !== undefined) {
+      const keys = key.split('.');
+      let cursor: JsonObject = settings;
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (!cursor[keys[i]] || typeof cursor[keys[i]] !== 'object') {
+          cursor[keys[i]] = {};
+        }
+        cursor = cursor[keys[i]];
+      }
+      cursor[keys[keys.length - 1]] = value;
+      await writeSettings(settings);
+    }
+    res.status(200).json({ success: true, settings });
+  } catch (error) {
+    console.error('Update setting error:', error);
+    res.status(503).json({ success: false, error: 'Site settings could not be updated.' });
+  }
+});
+
+app.post('/api/nav/add', requireAdmin, jsonParser, async (req, res) => {
+  const settings = await readSettings();
+  if (!Array.isArray(settings.navItems)) settings.navItems = [];
+  settings.navItems.push({ label: req.body?.label, href: req.body?.href });
+  await writeSettings(settings);
+  res.status(200).json({ success: true, navItems: settings.navItems });
+});
+
+app.post('/api/nav/update', requireAdmin, jsonParser, async (req, res) => {
+  const settings = await readSettings();
+  const idx = req.body?.index;
+  if (Array.isArray(settings.navItems) && typeof idx === 'number' && settings.navItems[idx] !== undefined) {
+    settings.navItems[idx] = { label: req.body?.label, href: req.body?.href };
+    await writeSettings(settings);
+  }
+  res.status(200).json({ success: true, navItems: settings.navItems });
+});
+
+app.post('/api/nav/delete', requireAdmin, jsonParser, async (req, res) => {
+  const settings = await readSettings();
+  const idx = req.body?.index;
+  if (Array.isArray(settings.navItems) && typeof idx === 'number') {
+    settings.navItems.splice(idx, 1);
+    await writeSettings(settings);
+  }
+  res.status(200).json({ success: true, navItems: settings.navItems });
+});
+
+app.post('/api/upload', requireAdmin, async (req, res) => {
+  try {
+    const { mimetype, buffer, ext } = await parseMultipartUpload(req);
+    const id = crypto.randomUUID();
+    ensureDirs();
+    await fsp.writeFile(path.join(UPLOADS_DIR, `${id}${ext}`), buffer);
+
+    await initDbIfConfigured();
+    if (dbAvailable && dbPool) {
+      await dbPool
+        .query('INSERT INTO site_uploads (id, content_type, content) VALUES ($1, $2, $3)', [
+          id,
+          mimetype,
+          buffer,
+        ])
+        .catch(() => {});
+    }
+
+    res.status(200).json({ success: true, path: `/api/uploads/${id}` });
+  } catch (error: any) {
+    const status =
+      error?.httpCode === 413 || error?.code === 1009 || error?.code === 'LIMIT_FILE_SIZE'
+        ? 413
+        : error?.statusCode || 500;
+    res.status(status).json({
+      success: false,
+      error: status === 413 ? 'Image must be no larger than 3 MB.' : error?.message || 'Upload failed.',
+    });
+  }
+});
+
+app.get('/api/uploads/:id', async (req, res) => {
+  const id = req.params.id;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    res.status(404).json({ success: false, error: 'Image not found.' });
+    return;
+  }
+
+  await initDbIfConfigured();
+  if (dbAvailable && dbPool) {
+    try {
+      const result = await dbPool.query<{ content_type: string; content: Buffer }>(
+        'SELECT content_type, content FROM site_uploads WHERE id = $1',
+        [id]
+      );
+      if (result.rows.length) {
+        res.setHeader('Content-Type', result.rows[0].content_type);
+        res.setHeader('Content-Length', String(result.rows[0].content.length));
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.status(200).send(result.rows[0].content);
+        return;
+      }
+    } catch {
+      // Fall back to disk lookup
+    }
+  }
+
+  try {
+    ensureDirs();
+    const files = await fsp.readdir(UPLOADS_DIR);
+    const match = files.find((f) => f.startsWith(`${id}.`) || f === id);
+    if (!match) {
+      res.status(404).json({ success: false, error: 'Image not found.' });
+      return;
+    }
+    const ext = path.extname(match).toLowerCase();
+    const content = await fsp.readFile(path.join(UPLOADS_DIR, match));
+    res.setHeader('Content-Type', EXT_TO_MIME[ext] || 'application/octet-stream');
+    res.setHeader('Content-Length', String(content.length));
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.status(200).send(content);
+  } catch {
+    res.status(404).json({ success: false, error: 'Image not found.' });
+  }
+});
+
+app.post('/api/upload/delete', requireAdmin, jsonParser, async (req, res) => {
+  const targetPath = req.body?.path;
+  if (typeof targetPath === 'string' && targetPath.startsWith('/api/uploads/')) {
+    const id = targetPath.slice('/api/uploads/'.length);
+    if (/^[0-9a-f-]{36}$/i.test(id)) {
+      await initDbIfConfigured();
+      if (dbAvailable && dbPool) {
+        await dbPool.query('DELETE FROM site_uploads WHERE id = $1', [id]).catch(() => {});
+      }
+      const files = await fsp.readdir(UPLOADS_DIR).catch(() => [] as string[]);
+      for (const file of files) {
+        if (file.startsWith(`${id}.`) || file === id) {
+          await fsp.unlink(path.join(UPLOADS_DIR, file)).catch(() => {});
+        }
+      }
+    }
+  } else if (typeof targetPath === 'string' && targetPath.startsWith('uploads/')) {
+    const resolved = path.resolve(ROOT_DIR, targetPath);
+    if (resolved.startsWith(path.resolve(UPLOADS_DIR) + path.sep)) {
+      await fsp.unlink(resolved).catch(() => {});
+    }
+  }
+  res.status(200).json({ success: true });
+});
+
+// Block direct static access to sensitive or internal files
+app.use((req, res, next) => {
+  const reqPath = req.path.toLowerCase();
+  if (
+    reqPath.startsWith('/.git') ||
+    reqPath.startsWith('/.env') ||
+    reqPath.startsWith('/api/') ||
+    reqPath === '/server.ts' ||
+    reqPath === '/server.local.js' ||
+    reqPath === '/data/admin-credentials.json'
+  ) {
+    res.status(404).send('Not Found');
     return;
   }
   next();
 });
 
-// Parse JSON for API routes except raw/multipart /api/upload
-app.use((req, res, next) => {
-  if (req.path === '/api/upload') {
-    next();
-    return;
-  }
-  express.json({ limit: '2mb' })(req, res, next);
-});
-
-// ===== DATABASE & HEALTH =====
-app.get('/api/db-status', async (_req, res) => {
-  try {
-    const status = await db.getStatus();
-    res.json(status);
-  } catch (err: any) {
-    res.status(500).json({ connected: false, error: err?.message || 'Failed to read DB status' });
-  }
-});
-
-// ===== AUTH =====
-app.post('/api/login', async (req, res) => {
-  try {
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (password === getAdminPassword()) {
-      const token = await db.createSession();
-      res.json({ success: true, token });
-    } else {
-      res.status(401).json({ success: false, error: 'Invalid password' });
-    }
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Login failed' });
-  }
-});
-
-app.post('/api/logout', async (req, res) => {
-  try {
-    await db.deleteSession(extractToken(req));
-    res.json({ success: true });
-  } catch {
-    res.json({ success: true });
-  }
-});
-
-app.get('/api/session/verify', async (req, res) => {
-  const valid = await db.verifySession(extractToken(req));
-  res.json({ valid });
-});
-
-// ===== SITE SETTINGS =====
-app.get('/api/settings', async (_req, res) => {
-  try {
-    const settings = await db.getSettings();
-    res.json(settings);
-  } catch (err: any) {
-    res.status(500).json({ error: err?.message || 'Failed to load settings' });
-  }
-});
-
-app.post('/api/settings', requireAdmin, async (req, res) => {
-  try {
-    const current = await db.getSettings();
-    const merged = { ...current, ...(req.body || {}) };
-    await db.saveSettings(merged);
-    res.json({ success: true, settings: merged });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to save settings' });
-  }
-});
-
-app.post('/api/settings/update', requireAdmin, async (req, res) => {
-  try {
-    const settings = await db.getSettings();
-    const { key, value } = req.body || {};
-    if (typeof key === 'string' && key.trim() && value !== undefined) {
-      const parts = key.split('.');
-      let obj: any = settings;
-      for (let i = 0; i < parts.length - 1; i++) {
-        if (!obj[parts[i]] || typeof obj[parts[i]] !== 'object') {
-          obj[parts[i]] = {};
-        }
-        obj = obj[parts[i]];
-      }
-      obj[parts[parts.length - 1]] = value;
-      await db.saveSettings(settings);
-    }
-    res.json({ success: true, settings });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to update setting' });
-  }
-});
-
-// ===== NAVIGATION ITEMS =====
-app.post('/api/nav/add', requireAdmin, async (req, res) => {
-  try {
-    const settings = await db.getSettings();
-    if (!Array.isArray(settings.navItems)) settings.navItems = [];
-    const label = String(req.body?.label || '').trim();
-    const href = String(req.body?.href || '').trim();
-    if (!label || !href) {
-      res.status(400).json({ success: false, error: 'Label and href are required' });
-      return;
-    }
-    settings.navItems.push({ label, href });
-    await db.saveSettings(settings);
-    res.json({ success: true, navItems: settings.navItems });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to add nav item' });
-  }
-});
-
-app.post('/api/nav/update', requireAdmin, async (req, res) => {
-  try {
-    const settings = await db.getSettings();
-    const idx = Number(req.body?.index);
-    const label = String(req.body?.label || '').trim();
-    const href = String(req.body?.href || '').trim();
-    if (Array.isArray(settings.navItems) && settings.navItems[idx]) {
-      settings.navItems[idx] = { label, href };
-      await db.saveSettings(settings);
-    }
-    res.json({ success: true, navItems: settings.navItems || [] });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to update nav item' });
-  }
-});
-
-app.post('/api/nav/delete', requireAdmin, async (req, res) => {
-  try {
-    const settings = await db.getSettings();
-    const idx = Number(req.body?.index);
-    if (Array.isArray(settings.navItems) && Number.isInteger(idx) && idx >= 0 && idx < settings.navItems.length) {
-      settings.navItems.splice(idx, 1);
-      await db.saveSettings(settings);
-    }
-    res.json({ success: true, navItems: settings.navItems || [] });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to delete nav item' });
-  }
-});
-
-// ===== FILE UPLOADS (PERSISTED IN DB) =====
-app.post('/api/upload', requireAdmin, async (req, res) => {
-  try {
-    const contentType = req.headers['content-type'] || '';
-    let buffer: Buffer;
-    let mimeType = 'image/png';
-    let filename = `upload-${Date.now()}.png`;
-
-    if (contentType.includes('multipart/form-data')) {
-      const parsed = await new Promise<{ buffer: Buffer; mimeType: string; filename: string }>((resolve, reject) => {
-        const form = new IncomingForm({ multiples: false, maxFileSize: 4 * 1024 * 1024 });
-        form.parse(req, (err, _fields, files) => {
-          if (err) return reject(err);
-          const fileList = files.file;
-          const file = Array.isArray(fileList) ? fileList[0] : fileList;
-          if (!file) return reject(new Error('No file uploaded'));
-          const data = fs.readFileSync(file.filepath);
-          fs.unlink(file.filepath, () => {});
-          resolve({
-            buffer: data,
-            mimeType: file.mimetype || 'image/png',
-            filename: file.originalFilename || `upload-${Date.now()}.png`,
-          });
-        });
-      });
-      buffer = parsed.buffer;
-      mimeType = parsed.mimeType;
-      filename = parsed.filename;
-    } else {
-      const chunks: Buffer[] = [];
-      await new Promise<void>((resolve, reject) => {
-        req.on('data', (chunk: Buffer) => chunks.push(chunk));
-        req.on('end', () => resolve());
-        req.on('error', reject);
-      });
-      buffer = Buffer.concat(chunks);
-      mimeType = contentType.split(';')[0] || 'image/png';
-    }
-
-    const mediaId = await db.saveMediaAsset(filename, mimeType, buffer);
-    res.json({ success: true, path: `/api/media/${mediaId}` });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Upload failed' });
-  }
-});
-
-app.get('/api/media/:id', async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).send('Invalid media ID');
-      return;
-    }
-    const asset = await db.getMediaAsset(id);
-    if (!asset) {
-      res.status(404).send('Not Found');
-      return;
-    }
-    res.setHeader('Content-Type', asset.mime_type);
-    res.setHeader('Cache-Control', 'public, max-age=86400');
-    res.send(asset.buffer);
-  } catch {
-    res.status(500).send('Failed to load media');
-  }
-});
-
-app.post('/api/upload/delete', requireAdmin, async (_req, res) => {
-  res.json({ success: true });
-});
-
-// ===== TRIAL REQUESTS / LEADS =====
-app.get('/api/trial-requests', requireAdmin, async (_req, res) => {
-  try {
-    const items = await db.listTrialRequests();
-    res.json({ success: true, items });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to load trial requests' });
-  }
-});
-
-app.post('/api/trial-requests', async (req, res) => {
-  try {
-    const { company_name, contact_name, email, phone, plan_interest, employees_count, notes } = req.body || {};
-    if (!company_name?.trim() || !contact_name?.trim() || !email?.trim()) {
-      res.status(400).json({
-        success: false,
-        error: 'Company name, contact name, and email are required.',
-      });
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
-      return;
-    }
-    const created = await db.createTrialRequest({
-      company_name,
-      contact_name,
-      email,
-      phone,
-      plan_interest,
-      employees_count,
-      notes,
-    });
-    res.status(201).json({ success: true, item: created });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to submit request' });
-  }
-});
-
-app.patch('/api/trial-requests/:id', requireAdmin, async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    const status = req.body?.status;
-    if (!['new', 'contacted', 'qualified', 'converted'].includes(status)) {
-      res.status(400).json({ success: false, error: 'Invalid status' });
-      return;
-    }
-    const updated = await db.updateTrialStatus(id, status);
-    if (!updated) {
-      res.status(404).json({ success: false, error: 'Trial request not found' });
-      return;
-    }
-    res.json({ success: true, item: updated });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to update status' });
-  }
-});
-
-app.delete('/api/trial-requests/:id', requireAdmin, async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    await db.deleteTrialRequest(id);
-    res.json({ success: true });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to delete trial request' });
-  }
-});
-
-// ===== CLIENTS =====
-app.get('/api/clients', async (_req, res) => {
-  try {
-    const items = await db.listClients();
-    res.json({ success: true, items });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to load clients' });
-  }
-});
-
-app.post('/api/clients', requireAdmin, async (req, res) => {
-  try {
-    const { name, industry, logo_url, website } = req.body || {};
-    if (!name?.trim()) {
-      res.status(400).json({ success: false, error: 'Client name is required' });
-      return;
-    }
-    const validIndustries = ['manufacturing', 'trading', 'distributor', 'construction', 'services'];
-    const safeIndustry = validIndustries.includes(industry) ? industry : 'manufacturing';
-    const created = await db.createClient({
-      name,
-      industry: safeIndustry,
-      logo_url,
-      website,
-    });
-    res.status(201).json({ success: true, item: created });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to add client' });
-  }
-});
-
-app.delete('/api/clients/:id', requireAdmin, async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    await db.deleteClient(id);
-    res.json({ success: true });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to delete client' });
-  }
-});
-
-// ===== COMMUNITY POSTS =====
-app.get('/api/community', async (_req, res) => {
-  try {
-    const items = await db.listCommunityPosts();
-    res.json({ success: true, items });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to load community posts' });
-  }
-});
-
-app.post('/api/community', requireAdmin, async (req, res) => {
-  try {
-    const { title, category, summary, content, author } = req.body || {};
-    if (!title?.trim() || !summary?.trim()) {
-      res.status(400).json({ success: false, error: 'Title and summary are required' });
-      return;
-    }
-    const validCategories = ['Announcements', 'Tips & Tricks', 'Updates'];
-    const safeCategory = validCategories.includes(category) ? category : 'Announcements';
-    const created = await db.createCommunityPost({
-      title,
-      category: safeCategory,
-      summary,
-      content,
-      author,
-    });
-    res.status(201).json({ success: true, item: created });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to publish post' });
-  }
-});
-
-app.delete('/api/community/:id', requireAdmin, async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    await db.deleteCommunityPost(id);
-    res.json({ success: true });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err?.message || 'Failed to delete post' });
-  }
-});
-
-// ===== STATIC SITE SERVING =====
-app.use('/assets', express.static(path.resolve(process.cwd(), 'public', 'assets')));
-app.use(express.static(SITE_DIR, { extensions: ['html'] }));
+app.use(express.static(ROOT_DIR, { extensions: ['html'] }));
 
 app.get('/', (_req, res) => {
-  res.sendFile(path.join(SITE_DIR, 'index.html'));
+  res.sendFile(path.join(ROOT_DIR, 'index.html'));
 });
 
-async function startServer() {
-  await db.init();
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Bins ERP server running on http://0.0.0.0:${PORT}`);
-  });
-}
-
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on http://0.0.0.0:${PORT}`);
 });

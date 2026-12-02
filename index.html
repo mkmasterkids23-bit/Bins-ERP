@@ -1,17 +1,878 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bins ERP - Enterprise Resource Planning Solution</title>
-    <meta name="description" content="Enterprise Resource Planning platform with database-backed CMS, client directory, community updates, and trial lead management." />
-    <meta property="og:title" content="Bins ERP - Enterprise Resource Planning Solution" />
-    <meta property="og:description" content="Enterprise Resource Planning platform with database-backed CMS, client directory, community updates, and trial lead management." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bins ERP - Pakistan's best enterprise resource planning solution</title>
+  <meta name="description" content="We provide Pakistan's best enterprise resource planning solution, featuring many easy and affordable options.">
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon" sizes="16x16">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="landing-home">
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#" class="logo">
+        <img src="images/logo.png" alt="Bins ERP" class="light-logo" width="150" height="50">
+        <img src="images/dark-logo.png" alt="Bins ERP" class="dark-logo" width="150" height="50">
+      </a>
+
+      <nav class="nav-links">
+        <!-- Company - Simple Link -->
+        <a href="#about" class="nav-link">Company</a>
+
+                <!-- Docs - Simple Link -->
+        <a href="docs.html" class="nav-link">Docs</a>
+
+        <!-- Community - Simple Link -->
+        <a href="community.html" class="nav-link">Community</a>
+
+        <!-- Our Clients - Simple Link -->
+        <a href="our-clients.html" class="nav-link">Our Clients</a>
+
+        <!-- Admin Portal -->
+        <button class="nav-link admin-nav-btn" onclick="openAdminLogin()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Admin
+        </button>
+
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="themeToggle()">
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <div class="header-cta-wrap">
+          <div class="header-glow-dot"></div>
+          <a href="#features" class="header-cta-btn">
+            <span class="header-cta-text">Get Started</span>
+            <svg class="header-cta-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-boxes" id="hero">
+    <div class="hero-content-overlay">
+      <div class="hero-inner-content">
+        <div class="hero-glass-badge">
+          <span class="hero-status-dot"></span>
+          <span>One platform for your entire business</span>
+        </div>
+
+        <h1 class="hero-main-heading">
+          <span class="hero-line-thin">Make room for</span>
+          <span class="hero-line-bold">better business.</span>
+        </h1>
+
+        <p class="hero-desc-text">Bring finance, inventory, sales, and your team together in one clear view. Bins ERP helps you spend less time managing systems and more time moving forward.</p>
+
+        <div class="hero-cta-buttons">
+          <a href="#features" class="hero-btn-primary">Explore Bins ERP <span aria-hidden="true">→</span></a>
+          <a href="#pricing" class="hero-btn-ghost">View plans <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <p class="hero-trust-note"><span aria-hidden="true">✦</span> Trusted by 500+ businesses</p>
+      </div>
+    </div>
+
+    <div class="hero-product-preview animate-on-scroll">
+      <div class="hero-preview-toolbar">
+        <span class="preview-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Bins ERP <span aria-hidden="true">/</span> Business overview</span>
+        <span class="preview-live"><i></i> Live overview</span>
+      </div>
+      <img src="images/dashboard.webp" alt="Bins ERP business dashboard preview">
+    </div>
+  </section>
+
+  <!-- Logos -->
+  <section class="logos-section">
+    <div class="container">
+      <p>Trusted by hundreds of businesses</p>
+      <div class="logos-track">
+        <img src="images/logos/acme.png" alt="Acme logo">
+        <img src="images/logos/quantum.png" alt="Quantum logo">
+        <img src="images/logos/echo.png" alt="Echo logo">
+        <img src="images/logos/celestial.png" alt="Celestial logo">
+        <img src="images/logos/pulse.png" alt="Pulse logo">
+        <img src="images/logos/apex.png" alt="Apex logo">
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="text-center animate-on-scroll">
+        <p class="section-label">Features</p>
+        <h2 class="section-title reveal">Designed to address your needs</h2>
+      </div>
+
+      <div class="features-grid stagger-children">
+        <div class="feature-card card-float animate-on-scroll reveal">
+          <div class="feature-icon green">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3>2 Minutes Setup</h3>
+          <p>Get your company's ERP system up and running in under 2 minutes.</p>
+        </div>
+
+        <div class="feature-card card-float animate-on-scroll reveal">
+          <div class="feature-icon blue">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>User-Based Security</h3>
+          <p>Grant specific permissions to users based on their roles and responsibilities.</p>
+        </div>
+
+        <div class="feature-card card-float animate-on-scroll reveal">
+          <div class="feature-icon purple">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+          </div>
+          <h3>Comprehensive Reports & Backups</h3>
+          <p>Get detailed insights and reliable backups to keep your data secure and up-to-date.</p>
+        </div>
+
+        <div class="feature-card card-float animate-on-scroll reveal">
+          <div class="feature-icon orange">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+          </div>
+          <h3>Sleek Design, Intuitive Experience</h3>
+          <p>Navigate with ease and manage your business effortlessly using our user-friendly interface.</p>
+        </div>
+
+        <div class="feature-card card-float animate-on-scroll reveal">
+          <div class="feature-icon pink">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          </div>
+          <h3>Access Anytime, Anywhere</h3>
+          <p>Stay connected to your business no matter where you are, with our cloud-based access.</p>
+        </div>
+
+        <div class="feature-card card-float animate-on-scroll reveal">
+          <div class="feature-icon teal">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+          </div>
+          <h3>Certified E-Invoicing</h3>
+          <p>Officially integrated with trusted government and digital platforms for compliant operations.</p>
+        </div>
+      </div>
+
+      <div class="features-image animate-on-scroll">
+        <img src="images/dashboard.webp" alt="Dashboard preview">
+      </div>
+    </div>
+  </section>
+
+  <!-- E-Invoicing -->
+  <section class="section section-secondary" id="e-invoicing">
+    <div class="container text-center">
+      <div class="animate-on-scroll">
+        <p class="section-label">Compliance</p>
+        <h2 class="section-title reveal">Certified E-Invoicing Compliance</h2>
+        <p class="section-desc mx-auto">Bins ERP is officially integrated with trusted government and digital platforms, ensuring secure, compliant, and automated business operations.</p>
+      </div>
+      <div class="einvoicing-logos animate-on-scroll">
+        <img src="images/fbr.png" alt="FBR" height="50">
+        <img src="images/logo.png" alt="Bins ERP" height="40" class="light-logo">
+        <img src="images/logo.png" alt="Bins ERP" height="40" class="dark-logo">
+        <img src="images/dis.png" alt="Digital Invoicing" height="50">
+        <img src="images/pra.png" alt="PRA" height="50">
+      </div>
+    </div>
+  </section>
+
+  <!-- Modules -->
+  <section class="section" id="modules">
+    <div class="container">
+      <div class="text-center animate-on-scroll">
+        <p class="section-label">Modules</p>
+        <h2 class="section-title reveal">Modules of Bins ERP</h2>
+        <p class="section-desc mx-auto">The modules of Bins ERP are designed to help you manage your business operations efficiently.</p>
+      </div>
+
+      <div class="modules-grid stagger-children">
+        <div class="module-card card-float animate-on-scroll reveal">
+          <div class="module-icon" style="background:#dcfce7;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div>
+            <h3>Account Management</h3>
+            <p>Effortlessly manage your financial accounts, track transactions, and generate reports.</p>
+          </div>
+        </div>
+
+        <div class="module-card card-float animate-on-scroll reveal">
+          <div class="module-icon" style="background:#dbeafe;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          </div>
+          <div>
+            <h3>Purchase Management</h3>
+            <p>Streamline your purchasing process with automated workflows and detailed tracking.</p>
+          </div>
+        </div>
+
+        <div class="module-card card-float animate-on-scroll reveal">
+          <div class="module-icon" style="background:#ede9fe;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <div>
+            <h3>Sales Management</h3>
+            <p>Manage sales operations, track customer interactions, and close deals efficiently.</p>
+          </div>
+        </div>
+
+        <div class="module-card card-float animate-on-scroll reveal">
+          <div class="module-icon" style="background:#ffedd5;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          </div>
+          <div>
+            <h3>Inventory Management</h3>
+            <p>Keep your inventory organized, track stock levels, and receive real-time updates.</p>
+          </div>
+        </div>
+
+        <div class="module-card card-float animate-on-scroll reveal">
+          <div class="module-icon" style="background:#fce7f3;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 4V8L7 12V8L2 12Z"/></svg>
+          </div>
+          <div>
+            <h3>Project Management</h3>
+            <p>Plan, execute, and monitor projects to ensure they stay on track with timely progress updates.</p>
+          </div>
+        </div>
+
+        <div class="module-card card-float animate-on-scroll reveal">
+          <div class="module-icon" style="background:#ccfbf1;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <h3>HR Management</h3>
+            <p>Handle employee records, manage payroll, and streamline HR processes for better productivity.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- App Section -->
+  <section class="section section-secondary" id="app">
+    <div class="container">
+      <div class="app-content">
+        <div class="app-info animate-on-scroll">
+          <p class="section-label">Mobile App</p>
+          <h2 class="reveal">Bins Order Booking</h2>
+          <p class="section-desc">Bins ERP is a fast, reliable, and offline-friendly platform for managing customers, orders, payments, and field activities.</p>
+
+          <ul class="app-features">
+            <li>Offline Data Storage</li>
+            <li>Customer Management</li>
+            <li>Product & Order Management</li>
+            <li>Payment Recovery</li>
+            <li>Live Location Tracking</li>
+            <li>Activity Summary</li>
+            <li>Easy & Clean UI</li>
+          </ul>
+
+          <div class="app-stats reveal">
+            <div class="app-stat">
+              <div class="number counter" data-target="5" data-suffix="K+">0</div>
+              <div class="label">Downloads</div>
+            </div>
+            <div class="app-stat">
+              <div class="number counter" data-target="500" data-suffix="+">0</div>
+              <div class="label">Active Users</div>
+            </div>
+            <div class="app-stat">
+              <div class="number counter" data-target="1" data-suffix="K+">0</div>
+              <div class="label">Daily Orders</div>
+            </div>
+            <div class="app-stat">
+              <div class="number">4.9&#9733;</div>
+              <div class="label">Rating</div>
+            </div>
+          </div>
+
+          <a href="https://play.google.com/store/apps/details?id=com.Bins ERP.app" class="play-store-btn" target="_blank">
+            <img src="images/play.png" alt="Play Store" width="24" height="24">
+            Download on Play Store
+          </a>
+        </div>
+
+        <div class="app-image animate-on-scroll">
+          <img src="images/Mockup 1.png" alt="Bins Order Booking App" height="500">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section reveal" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="animate-on-scroll">
+          <p class="section-label">About Us</p>
+          <h2 class="section-title reveal">Our mission is to provide businesses with intuitive, powerful tools that enhance decision-making and operational efficiency.</h2>
+          <p class="section-desc" style="margin-bottom:1.5rem;">Through our ERP platform, we help companies of all sizes optimize their processes, reduce costs, and unlock new opportunities for growth.</p>
+
+          <div class="about-stats reveal">
+            <div class="about-stat">
+              <div class="number counter" data-target="500" data-suffix="+">0</div>
+              <div class="label">Active Users</div>
+            </div>
+            <div class="about-stat">
+              <div class="number counter" data-target="200" data-suffix="+">0</div>
+              <div class="label">Reviews</div>
+            </div>
+            <div class="about-stat">
+              <div class="number counter" data-target="300" data-suffix="+">0</div>
+              <div class="label">Downloads</div>
+            </div>
+            <div class="about-stat">
+              <div class="number">4.5+</div>
+              <div class="label">Rating</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-image animate-on-scroll">
+          <img src="images/desktop.png" alt="About Bins ERP">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section section-secondary" id="pricing">
+    <div class="container text-center">
+      <div class="animate-on-scroll">
+        <p class="section-label">Pricing</p>
+        <h2 class="section-title reveal">Pricing Based on Your Success</h2>
+        <p class="section-desc mx-auto">We offer a single price for all our services. We believe that pricing is a critical component of any successful business.</p>
+      </div>
+
+      <div class="pricing-tabs animate-on-scroll">
+        <button class="pricing-tab active">Offline Pricing</button>
+        <button class="pricing-tab">Cloud Based Pricing</button>
+      </div>
+
+      <div class="pricing-grid stagger-children">
+        <div class="pricing-card card-float animate-on-scroll reveal">
+          <h3>Lifetime License Access For Offline Users</h3>
+          <p class="desc">Unlimited Users - Works entirely without internet.</p>
+          <div class="price">PKR 55,000</div>
+          <p class="price-period">One-time payment</p>
+          <a href="#" class="btn btn-primary">Download Now</a>
+          <ul class="pricing-features">
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> No limits</li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> No monthly fees</li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Just freedom</li>
+          </ul>
+        </div>
+
+        <div class="pricing-card featured card-float animate-on-scroll reveal">
+          <div class="pricing-badge">45% OFF</div>
+          <h3>Yearly Plan</h3>
+          <p class="desc">Unlock savings with an annual commitment!</p>
+          <div class="price">PKR 17,399</div>
+          <p class="price-period">per user / year</p>
+          <a href="#contact" class="btn btn-primary">Get Started Now</a>
+          <ul class="pricing-features">
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Cloud access</li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Regular updates</li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Priority support</li>
+          </ul>
+        </div>
+
+        <div class="pricing-card card-float animate-on-scroll reveal">
+          <h3>5 Years Cloud Base</h3>
+          <p class="desc">One-time payment for 5 years of cloud access with updates & support.</p>
+          <div class="price">PKR 79,999</div>
+          <p class="price-period">one user / 5 years</p>
+          <a href="#" class="btn btn-primary">Get 5 Years Access</a>
+          <ul class="pricing-features">
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> 5 years access</li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> All updates included</li>
+            <li><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Full support</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pricing-table animate-on-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Features</th>
+              <th>Offline</th>
+              <th>Cloud</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Accounts Module</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>Sales Module</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>Purchase Module</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>Inventory Module</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>Manufacturing Module</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>POS</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>Project Management</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>Backups Download</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>FBR Integration</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>Multi User</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>Support</td><td>&#10003;</td><td>&#10003;</td></tr>
+            <tr><td>Sales Manager App</td><td>&#8211;</td><td>&#10003;</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section" id="testimonials">
+    <div class="container">
+      <div class="text-center animate-on-scroll">
+        <p class="section-label">Testimonials</p>
+        <h2 class="section-title reveal">What our users say</h2>
+        <p class="section-desc mx-auto">From intuitive design to powerful features, Bins ERP has become an essential ERP for users around the world.</p>
+      </div>
+
+      <div class="testimonials-wrapper">
+        <div class="testimonials-track">
+          <!-- Set 1 -->
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>This ERP revolutionized our operations, streamlining finance and inventory. The cloud-based platform keeps us productive, even remotely.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/1.webp" alt="Briana Patton">
+              <div>
+                <div class="name">Briana Patton</div>
+                <div class="role">Operations Manager</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>Implementing this ERP was smooth and quick. The customizable, user-friendly interface made team training effortless.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/2.webp" alt="Bilal Ahmed">
+              <div>
+                <div class="name">Bilal Ahmed</div>
+                <div class="role">IT Manager</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>The support team is exceptional, guiding us through setup and providing ongoing assistance, ensuring our satisfaction.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/3.webp" alt="Saman Malik">
+              <div>
+                <div class="name">Saman Malik</div>
+                <div class="role">Customer Support Lead</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>This ERP's seamless integration enhanced our business operations and efficiency. Highly recommend for its intuitive interface.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/4.webp" alt="Omar Raza">
+              <div>
+                <div class="name">Omar Raza</div>
+                <div class="role">CEO</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>Its robust features and quick support have transformed our workflow, making us significantly more efficient.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/5.webp" alt="Zainab Hussain">
+              <div>
+                <div class="name">Zainab Hussain</div>
+                <div class="role">Project Manager</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>The smooth implementation exceeded expectations. It streamlined processes, improving overall business performance.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/6.webp" alt="Aliza Khan">
+              <div>
+                <div class="name">Aliza Khan</div>
+                <div class="role">Business Analyst</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>Our business functions improved with a user-friendly design and positive customer feedback.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/7.webp" alt="Farhan Siddiqui">
+              <div>
+                <div class="name">Farhan Siddiqui</div>
+                <div class="role">Marketing Director</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>They delivered a solution that exceeded expectations, understanding our needs and enhancing our operations.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/8.webp" alt="Sana Sheikh">
+              <div>
+                <div class="name">Sana Sheikh</div>
+                <div class="role">Sales Manager</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>Using this ERP, our online presence and conversions significantly improved, boosting business performance.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/9.webp" alt="Hassan Ali">
+              <div>
+                <div class="name">Hassan Ali</div>
+                <div class="role">E-commerce Manager</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Duplicate set for infinite scroll -->
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>This ERP revolutionized our operations, streamlining finance and inventory. The cloud-based platform keeps us productive, even remotely.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/1.webp" alt="Briana Patton">
+              <div>
+                <div class="name">Briana Patton</div>
+                <div class="role">Operations Manager</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>Implementing this ERP was smooth and quick. The customizable, user-friendly interface made team training effortless.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/2.webp" alt="Bilal Ahmed">
+              <div>
+                <div class="name">Bilal Ahmed</div>
+                <div class="role">IT Manager</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>The support team is exceptional, guiding us through setup and providing ongoing assistance, ensuring our satisfaction.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/3.webp" alt="Saman Malik">
+              <div>
+                <div class="name">Saman Malik</div>
+                <div class="role">Customer Support Lead</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>This ERP's seamless integration enhanced our business operations and efficiency. Highly recommend for its intuitive interface.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/4.webp" alt="Omar Raza">
+              <div>
+                <div class="name">Omar Raza</div>
+                <div class="role">CEO</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>Its robust features and quick support have transformed our workflow, making us significantly more efficient.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/5.webp" alt="Zainab Hussain">
+              <div>
+                <div class="name">Zainab Hussain</div>
+                <div class="role">Project Manager</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>The smooth implementation exceeded expectations. It streamlined processes, improving overall business performance.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/6.webp" alt="Aliza Khan">
+              <div>
+                <div class="name">Aliza Khan</div>
+                <div class="role">Business Analyst</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>Our business functions improved with a user-friendly design and positive customer feedback.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/7.webp" alt="Farhan Siddiqui">
+              <div>
+                <div class="name">Farhan Siddiqui</div>
+                <div class="role">Marketing Director</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>They delivered a solution that exceeded expectations, understanding our needs and enhancing our operations.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/8.webp" alt="Sana Sheikh">
+              <div>
+                <div class="name">Sana Sheikh</div>
+                <div class="role">Sales Manager</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testimonial-card card-float reveal">
+            <div class="testimonial-stars">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p>Using this ERP, our online presence and conversions significantly improved, boosting business performance.</p>
+            <div class="testimonial-author">
+              <img src="images/avatars/9.webp" alt="Hassan Ali">
+              <div>
+                <div class="name">Hassan Ali</div>
+                <div class="role">E-commerce Manager</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section reveal">
+    <img src="images/star.png" alt="" class="cta-stars star1">
+    <img src="images/star.png" alt="" class="cta-stars star2">
+    <img src="images/spring.png" alt="" class="cta-spring spring1">
+    <div class="container">
+      <h2 class="animate-on-scroll reveal">Start for Free Today!</h2>
+      <p class="animate-on-scroll">Begin your 6-day free trial today to fully explore and experience all the features and benefits we offer.</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#" class="logo">
+            <img src="images/logo.png" alt="Bins ERP" class="light-logo" width="150" height="50">
+            <img src="images/dark-logo.png" alt="Bins ERP" class="dark-logo" width="150" height="50">
+          </a>
+          <p>POWERED BY</p>
+          <a href="#" class="footer-brand-name">Bins Hub ERP</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact Us</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; Bins ERP. All rights reserved 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp FAB -->
+  <script src="js/main.js"></script>
+<script src="js/site-loader.js"></script>
+
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:none;align-items:center;justify-content:center;">
+    <div style="background:#111;border:1px solid #333;border-radius:14px;padding:2rem;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+      <h3 style="color:#fafafa;font-size:1.1rem;margin-bottom:0.25rem;">Admin Portal</h3>
+      <p style="color:#737373;font-size:0.8rem;margin-bottom:1.25rem;">Enter password to continue</p>
+      <input type="password" id="adminPasswordInput" placeholder="Enter password" style="width:100%;padding:0.6rem 0.8rem;background:#1a1a1a;border:1px solid #333;border-radius:8px;color:#fafafa;font-size:0.85rem;font-family:inherit;margin-bottom:0.75rem;outline:none;" onkeydown="if(event.key==='Enter')verifyAdminPassword()">
+      <p id="adminLoginError" style="color:#ef4444;font-size:0.75rem;margin-bottom:0.75rem;display:none;">Invalid password</p>
+      <div style="display:flex;gap:0.5rem;">
+        <button onclick="closeAdminLogin()" style="flex:1;padding:0.55rem;background:transparent;border:1px solid #333;border-radius:8px;color:#a3a3a3;font-size:0.8rem;font-family:inherit;cursor:pointer;">Cancel</button>
+        <button onclick="verifyAdminPassword()" style="flex:1;padding:0.55rem;background:#C8E614;border:none;border-radius:8px;color:#0a0a0a;font-size:0.8rem;font-weight:600;font-family:inherit;cursor:pointer;">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openAdminLogin() {
+      document.getElementById('adminLoginModal').style.display = 'flex';
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminLoginError').style.display = 'none';
+      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+    }
+    function closeAdminLogin() {
+      document.getElementById('adminLoginModal').style.display = 'none';
+    }
+    async function verifyAdminPassword() {
+      const pw = document.getElementById('adminPasswordInput').value;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pw })
+        });
+        const data = await res.json();
+        if (data.success) {
+          sessionStorage.setItem('adminToken', data.token);
+          window.location.href = 'admin.html';
+        } else {
+          document.getElementById('adminLoginError').style.display = 'block';
+        }
+      } catch {
+        document.getElementById('adminLoginError').textContent = 'Server error';
+        document.getElementById('adminLoginError').style.display = 'block';
+      }
+    }
+  </script>
+</body>
 </html>

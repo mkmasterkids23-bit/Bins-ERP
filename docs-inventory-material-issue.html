@@ -1,0 +1,286 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Material Issue - Bins ERP Documentation</title>
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon" sizes="16x16">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <img src="images/logo.png" alt="Bins ERP" class="light-logo" width="230" height="40">
+        <img src="images/logo.png" alt="Bins ERP" class="dark-logo" width="230" height="40">
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#about" class="nav-link">Company</a>
+        <a href="docs.html" class="nav-link">Docs</a>
+        <a href="community.html" class="nav-link">Community</a>
+        <a href="our-clients.html" class="nav-link">Our Clients</a>
+      <button class="admin-nav-btn" onclick="openAdminLogin()"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Admin</button>
+      </
+av>
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="themeToggle()">
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="docs-layout">
+    
+        <aside class="docs-sidebar">
+      <ul class="sidebar-section">
+        <div class="sidebar-label">Getting Started</div>
+        <li class="sidebar-item">
+          <a href="docs.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Introduction
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="docs-setup.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Setup
+            <span class="sidebar-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <ul class="sub-menu">
+            <li><a href="docs-setup-users.html" class="sidebar-link">Manage Users</a></li>
+            <li><a href="docs-setup-employees.html" class="sidebar-link">Manage Employees</a></li>
+            <li><a href="docs-setup-misc-payment.html" class="sidebar-link">Miscellaneous Payment</a></li>
+            <li><a href="docs-setup-permissions.html" class="sidebar-link">User Permissions</a></li>
+            <li><a href="docs-setup-upgradation.html" class="sidebar-link">Upgradation</a></li>
+            <li><a href="docs-setup-custom-fields.html" class="sidebar-link">Custom Fields</a></li>
+            <li><a href="docs-setup-template-settings.html" class="sidebar-link">Template Setting</a></li>
+            <li><a href="docs-setup-database.html" class="sidebar-link">Database Management</a></li>
+          </ul>
+        </li>
+        <li class="sidebar-item">
+          <a href="docs-support.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            Support
+          </a>
+        </li>
+      </ul>
+      <ul class="sidebar-section">
+        <div class="sidebar-label">Documentation</div>
+        <li class="sidebar-item">
+          <a href="docs-financial.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            Financial Module
+            <span class="sidebar-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <ul class="sub-menu">
+            <li><a href="docs-financial-journal-voucher.html" class="sidebar-link">Journal Voucher</a></li>
+            <li><a href="docs-financial-payment-voucher.html" class="sidebar-link">Payment Voucher</a></li>
+            <li><a href="docs-financial-post-dated-cheque.html" class="sidebar-link">Post Dated Cheque</a></li>
+            <li><a href="docs-financial-sales-receivable.html" class="sidebar-link">Sales/Receivable</a></li>
+            <li><a href="docs-financial-purchase-payable.html" class="sidebar-link">Purchase/Payable</a></li>
+            <li><a href="docs-financial-accounts.html" class="sidebar-link">Manage Accounts</a></li>
+            <li><a href="docs-financial-reports.html" class="sidebar-link">Reports</a></li>
+          </ul>
+        </li>
+        <li class="sidebar-item has-sub">
+          <a href="docs-inventory.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+            Inventory Management
+            <span class="sidebar-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <ul class="sub-menu">
+            <li><a href="docs-inventory-setup.html" class="sidebar-link">Inventory Setup</a></li>
+            <li><a href="docs-inventory-material-receive.html" class="sidebar-link">Material Receive</a></li>
+            <li><a href="docs-inventory-material-issue.html" class="sidebar-link active">Material Issue</a></li>
+            <li><a href="docs-inventory-project-wise.html" class="sidebar-link">Project Wise Material Issue</a></li>
+            <li><a href="docs-inventory-adjustment.html" class="sidebar-link">Inventory Adjustment</a></li>
+            <li><a href="docs-inventory-transfer.html" class="sidebar-link">Inventory Transfer</a></li>
+            <li><a href="docs-inventory-reports.html" class="sidebar-link">Reports</a></li>
+          </ul>
+        </li>
+        <li class="sidebar-item">
+          <a href="docs-purchase.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            Purchase Management
+            <span class="sidebar-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <ul class="sub-menu">
+            <li><a href="docs-purchase-vendors.html" class="sidebar-link">Vendors</a></li>
+            <li><a href="docs-purchase-vendor-category.html" class="sidebar-link">Vendor Category</a></li>
+            <li><a href="docs-purchase-orders.html" class="sidebar-link">Purchase Order</a></li>
+            <li><a href="docs-purchase-reports.html" class="sidebar-link">Reports</a></li>
+          </ul>
+        </li>
+        <li class="sidebar-item">
+          <a href="docs-sale.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            Sale Management
+            <span class="sidebar-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <ul class="sub-menu">
+            <li><a href="docs-sale-customers.html" class="sidebar-link">Customers</a></li>
+            <li><a href="docs-sale-customer-category.html" class="sidebar-link">Customer Category</a></li>
+            <li><a href="docs-sale-quotations.html" class="sidebar-link">Quotations</a></li>
+            <li><a href="docs-sale-order.html" class="sidebar-link">Sale Order</a></li>
+            <li><a href="docs-sale-routes.html" class="sidebar-link">Routes</a></li>
+            <li><a href="docs-sale-van-loading.html" class="sidebar-link">Van Loading</a></li>
+            <li><a href="docs-sale-reports.html" class="sidebar-link">Reports</a></li>
+          </ul>
+        </li>
+        <li class="sidebar-item">
+          <a href="docs-hr.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            HR Management
+            <span class="sidebar-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <ul class="sub-menu">
+            <li><a href="docs-hr-employees.html" class="sidebar-link">Employees</a></li>
+            <li><a href="docs-hr-employee-category.html" class="sidebar-link">Employee Category</a></li>
+            <li><a href="docs-hr-department.html" class="sidebar-link">Department</a></li>
+            <li><a href="docs-hr-reports.html" class="sidebar-link">Reports</a></li>
+          </ul>
+        </li>
+        <li class="sidebar-item">
+          <a href="docs-manufacturing.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 4V8L7 12V8L2 12Z"/></svg>
+            Manufacturing
+            <span class="sidebar-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <ul class="sub-menu">
+            <li><a href="docs-manufacturing-item.html" class="sidebar-link">Item</a></li>
+            <li><a href="docs-manufacturing-item-category.html" class="sidebar-link">Item Category</a></li>
+            <li><a href="docs-manufacturing-work-order.html" class="sidebar-link">Work Order</a></li>
+            <li><a href="docs-manufacturing-bom.html" class="sidebar-link">BOM</a></li>
+            <li><a href="docs-manufacturing-assembly.html" class="sidebar-link">Assembly Build</a></li>
+            <li><a href="docs-manufacturing-reports.html" class="sidebar-link">Reports</a></li>
+          </ul>
+        </li>
+        <li class="sidebar-item">
+          <a href="docs-project.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Project Management
+            <span class="sidebar-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <ul class="sub-menu">
+            <li><a href="docs-project-management.html" class="sidebar-link">Project Management</a></li>
+            <li><a href="docs-project-team.html" class="sidebar-link">Team Management</a></li>
+          </ul>
+        </li>
+        <li class="sidebar-item">
+          <a href="docs-pos.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            POS
+            <span class="sidebar-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <ul class="sub-menu">
+            <li><a href="docs-pos-item.html" class="sidebar-link">Items</a></li>
+            <li><a href="docs-pos-item-category.html" class="sidebar-link">Item Category</a></li>
+            <li><a href="docs-pos-customer.html" class="sidebar-link">Customer</a></li>
+            <li><a href="docs-pos-terminal.html" class="sidebar-link">POS Terminal</a></li>
+            <li><a href="docs-pos-payment.html" class="sidebar-link">POS Payment</a></li>
+            <li><a href="docs-pos-reports.html" class="sidebar-link">Reports</a></li>
+          </ul>
+        </li>
+        <li class="sidebar-item">
+          <a href="docs-order-booking.html" class="sidebar-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+            Order Booking App
+          </a>
+        </li>
+      </ul>
+    </aside>
+  
+    <main class="docs-content">
+      
+      <h1>Material Issue</h1>
+      <p>The Material Issue module records the issuance of inventory items from your warehouses. This is used when items are dispatched for production, sold, or moved out of inventory.</p>
+      <hr>
+      <h2>Overview</h2>
+      <p>Material Issue transactions track the removal of items from inventory with full audit trail and accounting integration.</p>
+      <h2>Creating a Material Issue</h2>
+      <p>To create a new material issue, click <strong>Create Material Issue</strong> and fill in the following details:</p>
+      <ul>
+        <li><strong>Warehouse</strong> ? Select the source warehouse</li>
+        <li><strong>Transaction Date</strong> ? Enter the date of issuance</li>
+        <li><strong>Employee</strong> ? Select the employee responsible</li>
+        <li><strong>Memo</strong> ? Add any relevant notes</li>
+        <li><strong>Reference No</strong> ? Enter an optional reference number</li>
+        <li><strong>Project</strong> ? Optionally link the issue to a specific project</li>
+      </ul>
+      <h2>Material Lines</h2>
+      <p>Add line items for each material issued. Each line includes:</p>
+      <ul>
+        <li><strong>Item</strong> ? Select the inventory item to issue</li>
+        <li><strong>Description</strong> ? Item description (auto-populated)</li>
+        <li><strong>UOM</strong> ? Unit of measure</li>
+        <li><strong>Quantity</strong> ? The quantity to issue</li>
+      </ul>
+      <h2>Accounting Lines</h2>
+      <p>The system generates accounting entries to reflect the reduction in inventory. COGS accounts are debited, and inventory asset accounts are credited.</p>
+      <h2>Attachments</h2>
+      <p>Attach supporting documents such as delivery challans, dispatch notes, or authorization forms.</p>
+      <div class="docs-nav-bottom">
+        <a href="docs-inventory-material-receive.html"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> Material Receive</a>
+        <a href="docs-inventory-project-wise.html">Project Wise Material Issue <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></a>
+      </div>
+    </main>
+  </div>
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">
+            <img src="images/logo.png" alt="Bins ERP" class="light-logo" width="230" height="40">
+            <img src="images/logo.png" alt="Bins ERP" class="dark-logo" width="230" height="40">
+          </a>
+          <p>POWERED BY</p>
+        </div>
+        <div class="footer-col">
+          <h4>Useful Links</h4>
+          <ul>
+            <li><a href="#">Terms & Services</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">FAQs</a></li>
+            <li><a href="#">Refund Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul>
+            <li><a href="index.html#about">About Us</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="index.html#pricing">Pricing</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; Bins ERP. All rights reserved 2026</span>
+      </div>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+<script src="js/site-loader.js"></script>`n
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:none;align-items:center;justify-content:center;">
+    <div style="background:#111;border:1px solid #333;border-radius:14px;padding:2rem;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+      <h3 style="color:#fafafa;font-size:1.1rem;margin-bottom:0.25rem;">Admin Portal</h3>
+      <p style="color:#737373;font-size:0.8rem;margin-bottom:1.25rem;">Enter password to continue</p>
+      <input type="password" id="adminPasswordInput" placeholder="Enter password" style="width:100%;padding:0.6rem 0.8rem;background:#1a1a1a;border:1px solid #333;border-radius:8px;color:#fafafa;font-size:0.85rem;font-family:inherit;margin-bottom:0.75rem;outline:none;" onkeydown="if(event.key==='Enter')verifyAdminPassword()">
+      <p id="adminLoginError" style="color:#ef4444;font-size:0.75rem;margin-bottom:0.75rem;display:none;">Invalid password</p>
+      <div style="display:flex;gap:0.5rem;">
+        <button onclick="closeAdminLogin()" style="flex:1;padding:0.55rem;background:transparent;border:1px solid #333;border-radius:8px;color:#a3a3a3;font-size:0.8rem;font-family:inherit;cursor:pointer;">Cancel</button>
+        <button onclick="verifyAdminPassword()" style="flex:1;padding:0.55rem;background:#C8E614;border:none;border-radius:8px;color:#0a0a0a;font-size:0.8rem;font-weight:600;font-family:inherit;cursor:pointer;">Sign In</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function openAdminLogin(){document.getElementById('adminLoginModal').style.display='flex';document.getElementById('adminPasswordInput').value='';document.getElementById('adminLoginError').style.display='none';setTimeout(()=>document.getElementById('adminPasswordInput').focus(),100)}
+    function closeAdminLogin(){document.getElementById('adminLoginModal').style.display='none'}
+    async function verifyAdminPassword(){const pw=document.getElementById('adminPasswordInput').value;try{const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});const data=await res.json();if(data.success){sessionStorage.setItem('adminToken',data.token);window.location.href='admin.html'}else{document.getElementById('adminLoginError').style.display='block'}}catch{document.getElementById('adminLoginError').textContent='Server error';document.getElementById('adminLoginError').style.display='block'}}
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "framework": "vite",
+  "functions": {
+    "server.ts": {
+      "imports": {
+        ".": ["/assets/*"]
+      }
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "env": {
+    "ADMIN_PASSWORD": "admin123",
+    "DATABASE_URL": "postgresql://postgres:admin123@localhost:5432/bins_erp"
+  }
+}
