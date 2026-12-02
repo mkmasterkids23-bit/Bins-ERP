@@ -1,13 +1,29 @@
 {
   "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
   "functions": {
-    "server.ts": {
-      "imports": {
-        ".": ["/assets/*"]
-      }
+    "api/index.ts": {
+      "includeFiles": "data/site-settings.json"
     }
   },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__path=$1"
+    }
+  ],
   "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
@@ -17,9 +33,5 @@
         }
       ]
     }
-  ],
-  "env": {
-    "ADMIN_PASSWORD": "admin123",
-    "DATABASE_URL": "postgresql://postgres:admin123@localhost:5432/bins_erp"
-  }
+  ]
 }

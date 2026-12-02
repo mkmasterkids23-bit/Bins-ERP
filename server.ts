@@ -62,8 +62,12 @@ let dbInitAttempted = false;
 let settingsSchema: SettingsSchema = null;
 
 function ensureDirs(): void {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  } catch {
+    // Ignore on read-only serverless filesystems
+  }
 }
 
 function readJsonFileSync<T>(filePath: string, fallback: T): T {
@@ -74,9 +78,14 @@ function readJsonFileSync<T>(filePath: string, fallback: T): T {
   }
 }
 
-function writeJsonFileSync(filePath: string, data: unknown): void {
-  ensureDirs();
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+function writeJsonFileSync(filePath: string, data: unknown): boolean {
+  try {
+    ensureDirs();
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function hashSessionToken(token: string): string {
@@ -312,7 +321,7 @@ async function readSettings(): Promise<JsonObject> {
 
 async function writeSettings(nextSettings: JsonObject): Promise<JsonObject> {
   await initDbIfConfigured();
-  writeJsonFileSync(SETTINGS_FILE, nextSettings);
+  let persisted = false;
   if (dbAvailable && dbPool && settingsSchema) {
     try {
       if (settingsSchema === 'singleton') {
@@ -332,9 +341,14 @@ async function writeSettings(nextSettings: JsonObject): Promise<JsonObject> {
           ['default', JSON.stringify(nextSettings)]
         );
       }
+      persisted = true;
     } catch {
-      // File already updated
+      // Fall through to local file fallback
     }
+  }
+  const wroteFile = writeJsonFileSync(SETTINGS_FILE, nextSettings);
+  if (!persisted && !wroteFile) {
+    throw new Error('Unable to persist settings.');
   }
   return nextSettings;
 }
@@ -357,10 +371,7 @@ async function getStoredPasswordHash(): Promise<string | null> {
 
 async function savePasswordHash(passwordHash: string): Promise<void> {
   await initDbIfConfigured();
-  writeJsonFileSync(CREDENTIALS_FILE, {
-    passwordHash,
-    updatedAt: new Date().toISOString(),
-  });
+  let persisted = false;
   if (dbAvailable && dbPool) {
     try {
       await dbPool.query(
@@ -370,9 +381,17 @@ async function savePasswordHash(passwordHash: string): Promise<void> {
          SET password_hash = EXCLUDED.password_hash, updated_at = now()`,
         [passwordHash]
       );
+      persisted = true;
     } catch {
-      // File already updated
+      // Fall through to local file fallback
     }
+  }
+  const wroteFile = writeJsonFileSync(CREDENTIALS_FILE, {
+    passwordHash,
+    updatedAt: new Date().toISOString(),
+  });
+  if (!persisted && !wroteFile) {
+    throw new Error('Unable to persist admin credentials.');
   }
 }
 
@@ -735,18 +754,32 @@ app.post('/api/upload', requireAdmin, async (req, res) => {
   try {
     const { mimetype, buffer, ext } = await parseMultipartUpload(req);
     const id = crypto.randomUUID();
-    ensureDirs();
-    await fsp.writeFile(path.join(UPLOADS_DIR, `${id}${ext}`), buffer);
+    let stored = false;
 
     await initDbIfConfigured();
     if (dbAvailable && dbPool) {
-      await dbPool
-        .query('INSERT INTO site_uploads (id, content_type, content) VALUES ($1, $2, $3)', [
-          id,
-          mimetype,
-          buffer,
-        ])
-        .catch(() => {});
+      try {
+        await dbPool.query(
+          'INSERT INTO site_uploads (id, content_type, content) VALUES ($1, $2, $3)',
+          [id, mimetype, buffer]
+        );
+        stored = true;
+      } catch {
+        // Fall back to disk storage
+      }
+    }
+
+    try {
+      ensureDirs();
+      await fsp.writeFile(path.join(UPLOADS_DIR, `${id}${ext}`), buffer);
+      stored = true;
+    } catch {
+      // Ignore on read-only serverless filesystem when DB already stored the upload
+    }
+
+    if (!stored) {
+      res.status(503).json({ success: false, error: 'Upload storage is unavailable.' });
+      return;
     }
 
     res.status(200).json({ success: true, path: `/api/uploads/${id}` });
@@ -868,7 +901,11 @@ app.get('/', (_req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'index.html'));
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on http://0.0.0.0:${PORT}`);
-  void initDbIfConfigured();
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on http://0.0.0.0:${PORT}`);
+    void initDbIfConfigured();
+  });
+}
+
+export default app;
