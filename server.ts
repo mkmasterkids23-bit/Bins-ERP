@@ -149,19 +149,68 @@ function timingSafeStringMatch(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+function findDatabaseConnectionString(): string | null {
+  const preferredKeys = [
+    'DATABASE_URL',
+    'SUPABASE_DB_URL',
+    'SUPABASE_DATABASE_URL',
+    'SUPABASE_POOLER_URL',
+    'SUPABASE_URI',
+    'POSTGRES_URL',
+    'POSTGRES_PRISMA_URL',
+    'INSFORGE_DATABASE_URL',
+  ];
+  for (const key of preferredKeys) {
+    const val = process.env[key];
+    if (typeof val === 'string' && /^postgres(ql)?:\/\//i.test(val.trim())) {
+      return val.trim();
+    }
+  }
+  for (const [key, val] of Object.entries(process.env)) {
+    if (
+      typeof val === 'string' &&
+      /^(postgres|postgresql):\/\//i.test(val.trim()) &&
+      /supabase|pooler|db|database|postgres|pg/i.test(key)
+    ) {
+      return val.trim();
+    }
+  }
+  return null;
+}
+
+function needsSsl(connStr: string): boolean {
+  try {
+    const parsed = new URL(connStr);
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
+      return parsed.searchParams.get('sslmode') === 'require';
+    }
+    return parsed.searchParams.get('sslmode') !== 'disable';
+  } catch {
+    return true;
+  }
+}
+
+let dbLastError: string | null = null;
+
 async function initDbIfConfigured(): Promise<void> {
-  if (dbInitAttempted) return;
+  if (dbAvailable && dbPool) return;
+  if (dbInitAttempted && !dbAvailable) return;
   dbInitAttempted = true;
 
-  const connStr = process.env.DATABASE_URL || process.env.INSFORGE_DATABASE_URL;
-  if (!connStr) return;
+  const connStr = findDatabaseConnectionString();
+  if (!connStr) {
+    dbLastError = 'No PostgreSQL connection URI configured in environment.';
+    return;
+  }
 
   try {
     const pool = new Pool({
       connectionString: connStr,
+      ssl: needsSsl(connStr) ? { rejectUnauthorized: false } : undefined,
       max: 5,
       idleTimeoutMillis: 10000,
-      connectionTimeoutMillis: 3000,
+      connectionTimeoutMillis: 8000,
     });
 
     await pool.query(`
@@ -209,6 +258,7 @@ async function initDbIfConfigured(): Promise<void> {
 
     dbPool = pool;
     dbAvailable = true;
+    dbLastError = null;
 
     const defaultSettings = readJsonFileSync<JsonObject>(SETTINGS_FILE, {});
     if (settingsSchema === 'singleton') {
@@ -228,8 +278,9 @@ async function initDbIfConfigured(): Promise<void> {
         );
       }
     }
-  } catch (error) {
-    console.warn('Database unavailable, falling back to local JSON/file storage.');
+  } catch (error: any) {
+    dbLastError = error?.message || 'Database connection failed';
+    console.warn('Database unavailable, falling back to local JSON/file storage:', dbLastError);
     dbPool = null;
     dbAvailable = false;
     settingsSchema = null;
@@ -783,6 +834,17 @@ app.post('/api/upload/delete', requireAdmin, jsonParser, async (req, res) => {
   res.status(200).json({ success: true });
 });
 
+app.get('/api/health', async (_req, res) => {
+  await initDbIfConfigured();
+  res.status(200).json({
+    ok: true,
+    storage: dbAvailable ? 'postgres' : 'local-file',
+    dbConnected: dbAvailable,
+    schema: settingsSchema,
+    error: dbAvailable ? null : dbLastError,
+  });
+});
+
 // Block direct static access to sensitive or internal files
 app.use((req, res, next) => {
   const reqPath = req.path.toLowerCase();
@@ -808,4 +870,5 @@ app.get('/', (_req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on http://0.0.0.0:${PORT}`);
+  void initDbIfConfigured();
 });
