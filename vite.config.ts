@@ -31,8 +31,8 @@ function copyStaticMultiPageAssets() {
         fs.copyFileSync(siteSettingsSrc, path.join(dataOut, 'site-settings.json'));
       }
 
-      // Emit a pure Node ESM serverless bundle in api/index.mjs so Vercel
-      // never needs to invoke TypeScript 7 on extensionless server imports.
+      // Emit a pure Node ESM serverless bundle in api/index.js so Vercel
+      // recognizes it as a standard JS function without invoking TypeScript 7.
       const apiDir = path.join(rootDir, 'api');
       fs.mkdirSync(apiDir, { recursive: true });
       await esbuild({
@@ -49,7 +49,7 @@ function copyStaticMultiPageAssets() {
         define: {
           'process.env.IS_VERCEL_BUNDLE': '"1"',
         },
-        outfile: path.join(apiDir, 'index.mjs'),
+        outfile: path.join(apiDir, 'index.js'),
       });
     },
   };
