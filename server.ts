@@ -24,6 +24,7 @@ const SECURE_COOKIE = '__Host-bins_admin_session';
 const ALLOWED_IMAGE_TYPES = new Set([
   'image/gif',
   'image/jpeg',
+  'image/jpg',
   'image/png',
   'image/svg+xml',
   'image/webp',
@@ -44,6 +45,7 @@ const EXT_TO_MIME: Record<string, string> = {
 const MIME_TO_EXT: Record<string, string> = {
   'image/gif': '.gif',
   'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
   'image/png': '.png',
   'image/svg+xml': '.svg',
   'image/webp': '.webp',
@@ -544,9 +546,25 @@ function isHttpsRequest(req: Request): boolean {
 function setSessionCookie(req: Request, res: Response, token: string, maxAge = SESSION_TTL_SECONDS): void {
   const https = isHttpsRequest(req);
   const cookieAttrs = https
-    ? `Path=/; HttpOnly; SameSite=None; Secure; Max-Age=${maxAge}`
+    ? `Path=/; HttpOnly; SameSite=None; Secure; Partitioned; Max-Age=${maxAge}`
     : `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
   res.setHeader('Set-Cookie', `${LOCAL_COOKIE}=${token}; ${cookieAttrs}`);
+}
+
+function isSameOriginMutation(req: Request): boolean {
+  const origin = req.headers.origin;
+  if (!origin || typeof origin !== 'string') return true;
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const forwardedHost = req.headers['x-forwarded-host'];
+    const rawHost = typeof forwardedHost === 'string' && forwardedHost
+      ? forwardedHost.split(',')[0].trim()
+      : req.headers.host;
+    if (!rawHost) return false;
+    return originHost === rawHost.toLowerCase();
+  } catch {
+    return false;
+  }
 }
 
 function parseMultipartUpload(req: Request): Promise<{ mimetype: string; buffer: Buffer; ext: string }> {
@@ -566,7 +584,8 @@ function parseMultipartUpload(req: Request): Promise<{ mimetype: string; buffer:
           return reject(Object.assign(new Error('Choose an image to upload.'), { statusCode: 400 }));
         }
         try {
-          const mimetype = file.mimetype || 'application/octet-stream';
+          const rawMime = (file.mimetype || 'application/octet-stream').split(';')[0].trim().toLowerCase();
+          const mimetype = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
           if (file.size > MAX_UPLOAD_BYTES || !ALLOWED_IMAGE_TYPES.has(mimetype)) {
             return reject(
               Object.assign(new Error('Upload a supported image no larger than 3 MB.'), { statusCode: 400 })
@@ -606,6 +625,12 @@ function parseMultipartUpload(req: Request): Promise<{ mimetype: string; buffer:
 }
 
 async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const hasBearer =
+    typeof req.headers.authorization === 'string' && req.headers.authorization.startsWith('Bearer ');
+  if (!hasBearer && req.method !== 'GET' && req.method !== 'HEAD' && !isSameOriginMutation(req)) {
+    res.status(403).json({ success: false, error: 'Cross-origin request blocked.' });
+    return;
+  }
   const token = getSessionToken(req);
   if (!(await isValidSession(token))) {
     res.status(401).json({ success: false, error: 'Authentication required.' });
@@ -890,6 +915,7 @@ app.get('/api/uploads/:id', async (req, res) => {
         res.setHeader('Content-Length', String(result.rows[0].content.length));
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
         res.status(200).send(result.rows[0].content);
         return;
       }
@@ -912,7 +938,9 @@ app.get('/api/uploads/:id', async (req, res) => {
     res.setHeader('Content-Length', String(content.length));
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
     res.status(200).send(content);
+    return;
   } catch {
     res.status(404).json({ success: false, error: 'Image not found.' });
   }

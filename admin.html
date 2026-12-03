@@ -148,7 +148,9 @@
           credentials: 'same-origin',
           body: JSON.stringify({ password })
         });
-        const data = await res.json();
+        const raw = await res.text();
+        let data = {};
+        try { data = raw ? JSON.parse(raw) : {}; } catch {}
         if (res.ok && data.success) {
           if (data.token) sessionStorage.setItem('adminToken', data.token);
           window.location.href = 'admin-dashboard.html';

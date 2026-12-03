@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
@@ -844,7 +844,19 @@
   </div>
 
   <script>
-    function openAdminLogin() {
+    async function openAdminLogin() {
+      try {
+        const token = sessionStorage.getItem('adminToken');
+        const res = await fetch('/api/admin/session', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: token ? { Authorization: 'Bearer ' + token } : {}
+        });
+        if (res.ok) {
+          window.location.href = 'admin-dashboard.html';
+          return;
+        }
+      } catch {}
       document.getElementById('adminLoginModal').style.display = 'flex';
       document.getElementById('adminPasswordInput').value = '';
       document.getElementById('adminLoginError').style.display = 'none';
@@ -855,6 +867,7 @@
     }
     async function verifyAdminPassword() {
       const pw = document.getElementById('adminPasswordInput').value;
+      const errEl = document.getElementById('adminLoginError');
       try {
         const res = await fetch('/api/login', {
           method: 'POST',
@@ -862,17 +875,19 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ password: pw })
         });
-        const data = await res.json();
+        const raw = await res.text();
+        let data = {};
+        try { data = raw ? JSON.parse(raw) : {}; } catch {}
         if (res.ok && data.success) {
           if (data.token) sessionStorage.setItem('adminToken', data.token);
           window.location.href = 'admin-dashboard.html';
         } else {
-          document.getElementById('adminLoginError').textContent = data.error || 'Invalid password';
-          document.getElementById('adminLoginError').style.display = 'block';
+          errEl.textContent = data.error || 'Invalid password';
+          errEl.style.display = 'block';
         }
       } catch {
-        document.getElementById('adminLoginError').textContent = 'Server error';
-        document.getElementById('adminLoginError').style.display = 'block';
+        errEl.textContent = 'Server error';
+        errEl.style.display = 'block';
       }
     }
   </script>

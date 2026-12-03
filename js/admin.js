@@ -204,8 +204,10 @@ async function uploadLogo(key) {
   const previewMap = { headerLogo: 'headerLogoPreview', headerDarkLogo: 'headerDarkLogoPreview', heroLogo: 'heroLogoPreview', favicon: 'faviconPreview' };
   const input = document.getElementById(inputMap[key]);
   if (!input.files.length) { showToast('Choose a file first', true); return; }
+  const file = input.files[0];
+  if (file.size > 3 * 1024 * 1024) { showToast('Image must be 3 MB or smaller.', true); return; }
   const formData = new FormData();
-  formData.append('file', input.files[0]);
+  formData.append('file', file);
   try {
     const res = await fetch('/api/upload', {
       method: 'POST',
@@ -219,6 +221,7 @@ async function uploadLogo(key) {
       const previewImg = document.querySelector('#' + previewMap[key] + ' img');
       if (previewImg) previewImg.src = data.path + '?t=' + Date.now();
       if (!await saveSettings()) return;
+      input.value = '';
       showToast('Logo uploaded');
     } else showToast(data.error || 'Upload failed.', true);
   } catch { showToast('Upload failed. Please try again.', true); }
@@ -258,12 +261,13 @@ function editMenuItem(i) {
     showToast('Menu updated');
   });
 }
-async function deleteMenuItem(i) {
-  if (!confirm('Delete this menu item?')) return;
-  settings.navItems.splice(i, 1);
-  if (!await saveSettings()) return;
-  renderMenuItems();
-  showToast('Menu item deleted');
+function deleteMenuItem(i) {
+  showConfirmModal('Delete Menu Item', 'Remove this navigation link from your site?', async () => {
+    settings.navItems.splice(i, 1);
+    if (!await saveSettings()) return false;
+    renderMenuItems();
+    showToast('Menu item deleted');
+  });
 }
 
 // ===== HERO =====
@@ -325,12 +329,13 @@ function editFeature(i) {
     showToast('Feature updated');
   });
 }
-async function deleteFeature(i) {
-  if (!confirm('Delete this feature?')) return;
-  settings.features.items.splice(i, 1);
-  if (!await saveSettings()) return;
-  renderFeatures();
-  showToast('Feature deleted');
+function deleteFeature(i) {
+  showConfirmModal('Delete Feature', 'Remove this feature card from your site?', async () => {
+    settings.features.items.splice(i, 1);
+    if (!await saveSettings()) return false;
+    renderFeatures();
+    showToast('Feature deleted');
+  });
 }
 
 // ===== MODULES =====
@@ -375,12 +380,13 @@ function editModule(i) {
     showToast('Module updated');
   });
 }
-async function deleteModule(i) {
-  if (!confirm('Delete this module?')) return;
-  settings.modules.items.splice(i, 1);
-  if (!await saveSettings()) return;
-  renderModules();
-  showToast('Module deleted');
+function deleteModule(i) {
+  showConfirmModal('Delete Module', 'Remove this module card from your site?', async () => {
+    settings.modules.items.splice(i, 1);
+    if (!await saveSettings()) return false;
+    renderModules();
+    showToast('Module deleted');
+  });
 }
 
 // ===== PRICING =====
@@ -427,7 +433,7 @@ function editPlan(i) {
     <div class="form-group"><label>Description</label><input type="text" id="editPDesc" value="${esc(p.desc)}"></div>
     <div class="form-row"><div class="form-group"><label>Price</label><input type="text" id="editPPrice" value="${esc(p.price)}"></div><div class="form-group"><label>Period</label><input type="text" id="editPPeriod" value="${esc(p.period)}"></div></div>
     <div class="form-row"><div class="form-group"><label>Button Text</label><input type="text" id="editPBtnText" value="${esc(p.btnText)}"></div><div class="form-group"><label>Button Link</label><input type="text" id="editPBtnLink" value="${esc(p.btnLink)}"></div></div>
-    <div class="form-group"><label>Features (one per line)</label><textarea id="editPFeatures" rows="3">${(p.features||[]).join('\n')}</textarea></div>
+    <div class="form-group"><label>Features (one per line)</label><textarea id="editPFeatures" rows="3">${esc((p.features||[]).join('\n'))}</textarea></div>
     <div class="form-row"><div class="form-group"><label>Badge</label><input type="text" id="editPBadge" value="${esc(p.badge||'')}"></div><div class="form-group"><label>Featured</label><select id="editPFeatured"><option value="true" ${p.featured?'selected':''}>Yes</option><option value="false" ${!p.featured?'selected':''}>No</option></select></div></div>
   `, async () => {
     settings.pricing.plans[i] = {
@@ -443,12 +449,13 @@ function editPlan(i) {
     showToast('Plan updated');
   });
 }
-async function deletePlan(i) {
-  if (!confirm('Delete this plan?')) return;
-  settings.pricing.plans.splice(i, 1);
-  if (!await saveSettings()) return;
-  renderPricing();
-  showToast('Plan deleted');
+function deletePlan(i) {
+  showConfirmModal('Delete Plan', 'Remove this pricing plan from your site?', async () => {
+    settings.pricing.plans.splice(i, 1);
+    if (!await saveSettings()) return false;
+    renderPricing();
+    showToast('Plan deleted');
+  });
 }
 
 // ===== TESTIMONIALS =====
@@ -495,12 +502,13 @@ function editTestimonial(i) {
     showToast('Testimonial updated');
   });
 }
-async function deleteTestimonial(i) {
-  if (!confirm('Delete this testimonial?')) return;
-  settings.testimonials.items.splice(i, 1);
-  if (!await saveSettings()) return;
-  renderTestimonials();
-  showToast('Testimonial deleted');
+function deleteTestimonial(i) {
+  showConfirmModal('Delete Testimonial', 'Remove this testimonial from your site?', async () => {
+    settings.testimonials.items.splice(i, 1);
+    if (!await saveSettings()) return false;
+    renderTestimonials();
+    showToast('Testimonial deleted');
+  });
 }
 
 // ===== ABOUT =====
@@ -594,10 +602,32 @@ function esc(str) { const d = document.createElement('div'); d.textContent = str
 function showModal(title, bodyHtml, onSave) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
-  overlay.innerHTML = `<div class="modal"><h3>${title}</h3>${bodyHtml}<div class="modal-actions"><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button><button class="btn btn-primary" id="modalSaveBtn">Save</button></div></div>`;
+  overlay.innerHTML = `<div class="modal"><h3>${esc(title)}</h3>${bodyHtml}<div class="modal-actions"><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button><button class="btn btn-primary" id="modalSaveBtn">Save</button></div></div>`;
   document.body.appendChild(overlay);
-  overlay.querySelector('#modalSaveBtn').addEventListener('click', async () => {
-    if (await onSave() !== false) overlay.remove();
+  const saveBtn = overlay.querySelector('#modalSaveBtn');
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true;
+    try {
+      if (await onSave() !== false) overlay.remove();
+    } finally {
+      if (document.body.contains(saveBtn)) saveBtn.disabled = false;
+    }
+  });
+}
+
+function showConfirmModal(title, message, onConfirm) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `<div class="modal"><h3>${esc(title)}</h3><p style="color:#a3a3a3;font-size:0.875rem;margin-bottom:1.25rem;">${esc(message)}</p><div class="modal-actions"><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Cancel</button><button class="btn btn-danger" id="modalConfirmBtn">Delete</button></div></div>`;
+  document.body.appendChild(overlay);
+  const confirmBtn = overlay.querySelector('#modalConfirmBtn');
+  confirmBtn.addEventListener('click', async () => {
+    confirmBtn.disabled = true;
+    try {
+      if (await onConfirm() !== false) overlay.remove();
+    } finally {
+      if (document.body.contains(confirmBtn)) confirmBtn.disabled = false;
+    }
   });
 }
 

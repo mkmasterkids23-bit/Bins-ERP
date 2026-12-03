@@ -544,6 +544,8 @@ const initTiltCards = () => {
   });
 };
 
+window.refreshTiltCards = initTiltCards;
+
 // Smooth Counter Animation with Easing
 const animateCountersSmooth = () => {
   const counters = document.querySelectorAll('.counter');
