@@ -54,11 +54,12 @@ const MIME_TO_EXT: Record<string, string> = {
 type JsonObject = Record<string, any>;
 
 const memorySessions = new Map<string, number>();
+const revokedSessions = new Set<string>();
 
 type SettingsSchema = 'singleton' | 'id_data' | null;
 let dbPool: Pool | null = null;
 let dbAvailable = false;
-let dbInitAttempted = false;
+let dbLastAttemptAt = 0;
 let settingsSchema: SettingsSchema = null;
 
 function ensureDirs(): void {
@@ -204,8 +205,9 @@ let dbLastError: string | null = null;
 
 async function initDbIfConfigured(): Promise<void> {
   if (dbAvailable && dbPool) return;
-  if (dbInitAttempted && !dbAvailable) return;
-  dbInitAttempted = true;
+  const now = Date.now();
+  if (dbLastAttemptAt && now - dbLastAttemptAt < 15000) return;
+  dbLastAttemptAt = now;
 
   const connStr = findDatabaseConnectionString();
   if (!connStr) {
@@ -395,10 +397,40 @@ async function savePasswordHash(passwordHash: string): Promise<void> {
   }
 }
 
+function getSessionSecret(): string {
+  const material =
+    process.env.SESSION_SECRET ||
+    findDatabaseConnectionString() ||
+    process.env.ADMIN_PASSWORD ||
+    'bins-erp-fallback-session-secret';
+  return crypto.createHash('sha256').update(material).digest('hex');
+}
+
+function signSessionToken(id: string, expMs: number): string {
+  const payload = `${id}.${expMs}`;
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySignedToken(token: string): boolean {
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  const [id, expStr, sig] = parts;
+  if (!id || !/^\d+$/.test(expStr) || !sig) return false;
+  const expMs = Number(expStr);
+  if (!Number.isFinite(expMs) || expMs <= Date.now()) return false;
+  const expectedSig = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(`${id}.${expStr}`)
+    .digest('base64url');
+  return timingSafeStringMatch(sig, expectedSig);
+}
+
 async function createSessionToken(): Promise<string> {
   await initDbIfConfigured();
-  const token = crypto.randomBytes(32).toString('base64url');
+  const id = crypto.randomBytes(24).toString('base64url');
   const exp = Date.now() + SESSION_TTL_SECONDS * 1000;
+  const token = signSessionToken(id, exp);
   memorySessions.set(hashSessionToken(token), exp);
 
   if (dbAvailable && dbPool) {
@@ -410,18 +442,16 @@ async function createSessionToken(): Promise<string> {
       );
       await dbPool.query('DELETE FROM admin_auth_sessions WHERE expires_at <= now()');
     } catch {
-      // Memory session still valid
+      // Signed token & memory session still valid
     }
   }
   return token;
 }
 
 async function isValidSession(token: string | null): Promise<boolean> {
-  if (!token || !/^[A-Za-z0-9_-]{30,80}$/.test(token)) return false;
+  if (!token || !/^[A-Za-z0-9_.-]{30,180}$/.test(token)) return false;
   const hashed = hashSessionToken(token);
-  const memExp = memorySessions.get(hashed);
-  if (memExp && memExp > Date.now()) return true;
-  if (memExp && memExp <= Date.now()) memorySessions.delete(hashed);
+  if (revokedSessions.has(hashed)) return false;
 
   await initDbIfConfigured();
   if (dbAvailable && dbPool) {
@@ -434,17 +464,25 @@ async function isValidSession(token: string | null): Promise<boolean> {
         memorySessions.set(hashed, Date.now() + SESSION_TTL_SECONDS * 1000);
         return true;
       }
+      // If signed token is valid and DB query returned 0, it was logged out or password rotated
+      if (verifySignedToken(token)) return false;
     } catch {
-      // Ignore DB lookup errors
+      // Fall back to memory/signature on transient DB error
     }
   }
-  return false;
+
+  const memExp = memorySessions.get(hashed);
+  if (memExp && memExp > Date.now()) return true;
+  if (memExp && memExp <= Date.now()) memorySessions.delete(hashed);
+
+  return verifySignedToken(token);
 }
 
 async function revokeSession(token: string | null): Promise<void> {
   if (!token) return;
   const hashed = hashSessionToken(token);
   memorySessions.delete(hashed);
+  revokedSessions.add(hashed);
   await initDbIfConfigured();
   if (dbAvailable && dbPool) {
     try {
@@ -456,6 +494,7 @@ async function revokeSession(token: string | null): Promise<void> {
 }
 
 async function revokeAllSessions(): Promise<void> {
+  for (const key of memorySessions.keys()) revokedSessions.add(key);
   memorySessions.clear();
   await initDbIfConfigured();
   if (dbAvailable && dbPool) {
@@ -575,7 +614,23 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-const jsonParser = express.json({ limit: '1mb' });
+const rawJsonParser = express.json({ limit: '1mb' });
+const jsonParser = (req: Request, res: Response, next: NextFunction): void => {
+  if (req.body !== undefined && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+    next();
+    return;
+  }
+  if (typeof req.body === 'string') {
+    try {
+      req.body = JSON.parse(req.body);
+      next();
+    } catch {
+      res.status(400).json({ success: false, error: 'Invalid JSON payload.' });
+    }
+    return;
+  }
+  rawJsonParser(req, res, next);
+};
 
 app.post('/api/login', jsonParser, async (req, res) => {
   try {
@@ -665,7 +720,7 @@ app.post('/api/admin/change-password', jsonParser, async (req, res) => {
     await revokeAllSessions();
     const newToken = await createSessionToken();
     setSessionCookie(req, res, newToken);
-    res.status(200).json({ success: true });
+    res.status(200).json({ success: true, token: newToken });
   } catch (error) {
     console.error('Change password error:', error);
     res.status(503).json({ success: false, error: 'Password service is temporarily unavailable.' });

@@ -1,5 +1,12 @@
 let settings = {};
 
+function getAdminHeaders(extra = {}) {
+  const headers = Object.assign({}, extra);
+  const token = sessionStorage.getItem('adminToken');
+  if (token) headers.Authorization = 'Bearer ' + token;
+  return headers;
+}
+
 // Sidebar nav
 document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
   item.addEventListener('click', (e) => {
@@ -23,11 +30,13 @@ document.getElementById('logoutBtn').addEventListener('click', async (e) => {
     const response = await fetch('/api/admin/logout', {
       method: 'POST',
       credentials: 'same-origin',
+      headers: getAdminHeaders(),
     });
     if (!response.ok) {
       showToast('Could not sign out. Please try again.', true);
       return;
     }
+    sessionStorage.removeItem('adminToken');
     window.location.href = 'admin.html';
   } catch {
     showToast('Could not sign out. Please try again.', true);
@@ -50,7 +59,7 @@ document.getElementById('changePasswordForm').addEventListener('submit', async (
   try {
     const response = await fetch('/api/admin/change-password', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAdminHeaders({ 'Content-Type': 'application/json' }),
       credentials: 'same-origin',
       body: JSON.stringify({ currentPassword, newPassword }),
     });
@@ -60,6 +69,7 @@ document.getElementById('changePasswordForm').addEventListener('submit', async (
       return;
     }
 
+    if (data.token) sessionStorage.setItem('adminToken', data.token);
     document.getElementById('changePasswordForm').reset();
     showToast('Password updated. Other sessions have been signed out.');
   } catch {
@@ -74,11 +84,13 @@ async function initializeAdmin() {
     const response = await fetch('/api/admin/session', {
       credentials: 'same-origin',
       cache: 'no-store',
+      headers: getAdminHeaders(),
     });
     if (!response.ok) throw new Error('Admin session is not valid.');
     document.body.classList.remove('admin-auth-pending');
     await loadSettings();
   } catch {
+    sessionStorage.removeItem('adminToken');
     window.location.replace('admin.html');
   }
 }
@@ -187,6 +199,7 @@ async function uploadLogo(key) {
     const res = await fetch('/api/upload', {
       method: 'POST',
       credentials: 'same-origin',
+      headers: getAdminHeaders(),
       body: formData,
     });
     const data = await res.json();
@@ -526,7 +539,7 @@ async function saveSettings() {
     const res = await fetch('/api/settings', {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAdminHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(settings),
     });
     const data = await res.json();

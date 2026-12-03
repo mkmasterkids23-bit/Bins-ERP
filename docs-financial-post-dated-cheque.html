@@ -275,7 +275,7 @@ av>
   <script>
     function openAdminLogin(){document.getElementById('adminLoginModal').style.display='flex';document.getElementById('adminPasswordInput').value='';document.getElementById('adminLoginError').style.display='none';setTimeout(()=>document.getElementById('adminPasswordInput').focus(),100)}
     function closeAdminLogin(){document.getElementById('adminLoginModal').style.display='none'}
-    async function verifyAdminPassword(){const pw=document.getElementById('adminPasswordInput').value;try{const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});const data=await res.json();if(data.success){sessionStorage.setItem('adminToken',data.token);window.location.href='admin.html'}else{document.getElementById('adminLoginError').style.display='block'}}catch{document.getElementById('adminLoginError').textContent='Server error';document.getElementById('adminLoginError').style.display='block'}}
+    async function verifyAdminPassword(){const pw=document.getElementById('adminPasswordInput').value;try{const res=await fetch('/api/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});const data=await res.json();if(res.ok&&data.success){if(data.token)sessionStorage.setItem('adminToken',data.token);window.location.href='admin-dashboard.html'}else{document.getElementById('adminLoginError').textContent=data.error||'Invalid password';document.getElementById('adminLoginError').style.display='block'}}catch{document.getElementById('adminLoginError').textContent='Server error';document.getElementById('adminLoginError').style.display='block'}}
   </script>
 </body>
 </html>

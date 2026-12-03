@@ -120,6 +120,21 @@
     <a href="index.html" class="back-link">← Back to website</a>
   </div>
   <script>
+    (async () => {
+      try {
+        const token = sessionStorage.getItem('adminToken');
+        const headers = token ? { Authorization: 'Bearer ' + token } : {};
+        const res = await fetch('/api/admin/session', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers,
+        });
+        if (res.ok) {
+          window.location.replace('admin-dashboard.html');
+        }
+      } catch {}
+    })();
+
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const password = document.getElementById('password').value;
@@ -135,6 +150,7 @@
         });
         const data = await res.json();
         if (res.ok && data.success) {
+          if (data.token) sessionStorage.setItem('adminToken', data.token);
           window.location.href = 'admin-dashboard.html';
         } else {
           errorMsg.textContent = data.error || 'Invalid password. Try again.';

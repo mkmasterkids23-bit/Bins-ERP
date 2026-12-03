@@ -858,14 +858,16 @@
       try {
         const res = await fetch('/api/login', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ password: pw })
         });
         const data = await res.json();
-        if (data.success) {
-          sessionStorage.setItem('adminToken', data.token);
-          window.location.href = 'admin.html';
+        if (res.ok && data.success) {
+          if (data.token) sessionStorage.setItem('adminToken', data.token);
+          window.location.href = 'admin-dashboard.html';
         } else {
+          document.getElementById('adminLoginError').textContent = data.error || 'Invalid password';
           document.getElementById('adminLoginError').style.display = 'block';
         }
       } catch {
