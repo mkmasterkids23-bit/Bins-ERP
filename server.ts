@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { IncomingForm } from 'formidable';
-import { Pool } from 'pg';
+import pg, { type Pool as PgPool } from 'pg';
+const { Pool } = pg;
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = process.cwd();
@@ -59,7 +60,7 @@ const memorySessions = new Map<string, number>();
 const revokedSessions = new Set<string>();
 
 type SettingsSchema = 'singleton' | 'id_data' | null;
-let dbPool: Pool | null = null;
+let dbPool: PgPool | null = null;
 let dbAvailable = false;
 let dbLastAttemptAt = 0;
 let dbInitPromise: Promise<void> | null = null;
@@ -982,30 +983,30 @@ app.get('/api/health', async (_req, res) => {
   });
 });
 
-// Block direct static access to sensitive or internal files
-app.use((req, res, next) => {
-  const reqPath = req.path.toLowerCase();
-  if (
-    reqPath.startsWith('/.git') ||
-    reqPath.startsWith('/.env') ||
-    reqPath.startsWith('/api/') ||
-    reqPath === '/server.ts' ||
-    reqPath === '/server.local.js' ||
-    reqPath === '/data/admin-credentials.json'
-  ) {
-    res.status(404).send('Not Found');
-    return;
-  }
-  next();
-});
+if (!process.env.VERCEL && !process.env.IS_VERCEL_BUNDLE) {
+  // Block direct static access to sensitive or internal files
+  app.use((req, res, next) => {
+    const reqPath = req.path.toLowerCase();
+    if (
+      reqPath.startsWith('/.git') ||
+      reqPath.startsWith('/.env') ||
+      reqPath.startsWith('/api/') ||
+      reqPath === '/server.ts' ||
+      reqPath === '/server.local.js' ||
+      reqPath === '/data/admin-credentials.json'
+    ) {
+      res.status(404).send('Not Found');
+      return;
+    }
+    next();
+  });
 
-app.use(express.static(ROOT_DIR, { extensions: ['html'] }));
+  app.use(express.static(ROOT_DIR, { extensions: ['html'] }));
 
-app.get('/', (_req, res) => {
-  res.sendFile(path.join(ROOT_DIR, 'index.html'));
-});
+  app.get('/', (_req, res) => {
+    res.sendFile(path.join(ROOT_DIR, 'index.html'));
+  });
 
-if (!process.env.VERCEL) {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on http://0.0.0.0:${PORT}`);
     void initDbIfConfigured();

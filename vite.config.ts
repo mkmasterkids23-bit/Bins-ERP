@@ -46,6 +46,9 @@ function copyStaticMultiPageAssets() {
         format: 'esm',
         target: 'node20',
         packages: 'external',
+        define: {
+          'process.env.IS_VERCEL_BUNDLE': '"1"',
+        },
         outfile: path.join(apiDir, 'index.mjs'),
       });
     },
