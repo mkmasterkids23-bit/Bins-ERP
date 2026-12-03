@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/api/(.*)",
+      "source": "/api/((?!index$).*)",
       "destination": "/api/index?__path=$1"
     },
     {
