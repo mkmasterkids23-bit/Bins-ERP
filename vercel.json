@@ -3,7 +3,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/index.ts": {
+    "api/index.mjs": {
       "includeFiles": "data/site-settings.json"
     }
   },
@@ -11,6 +11,14 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/index?__path=$1"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin-dashboard",
+      "destination": "/admin-dashboard.html"
     }
   ],
   "headers": [

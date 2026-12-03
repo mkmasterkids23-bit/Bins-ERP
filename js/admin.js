@@ -7,6 +7,16 @@ function getAdminHeaders(extra = {}) {
   return headers;
 }
 
+async function parseJsonSafe(res) {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { success: false, error: `Server returned status ${res.status}.` };
+  }
+}
+
 // Sidebar nav
 document.querySelectorAll('.sidebar-nav .nav-item').forEach(item => {
   item.addEventListener('click', (e) => {
@@ -63,7 +73,7 @@ document.getElementById('changePasswordForm').addEventListener('submit', async (
       credentials: 'same-origin',
       body: JSON.stringify({ currentPassword, newPassword }),
     });
-    const data = await response.json();
+    const data = await parseJsonSafe(response);
     if (!response.ok) {
       showToast(data.error || 'Password update failed.', true);
       return;
@@ -102,7 +112,7 @@ async function loadSettings() {
       credentials: 'same-origin',
       cache: 'no-store',
     });
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
     if (!res.ok) throw new Error(data.error || 'Failed to load settings.');
     if (!data || typeof data !== 'object' || Array.isArray(data)) {
       throw new Error('The settings response is invalid.');
@@ -131,9 +141,10 @@ function applySettings() {
     document.getElementById('heroGhostLink').value = h.ghostLink || '';
   }
 
-  if (settings.headerLogo) document.querySelector('#headerLogoPreview img').src = settings.headerLogo;
-  if (settings.headerDarkLogo) document.querySelector('#headerDarkLogoPreview img').src = settings.headerDarkLogo;
-  if (settings.heroLogo) document.querySelector('#heroLogoPreview img').src = settings.heroLogo;
+  if (settings.headerLogo) { const img = document.querySelector('#headerLogoPreview img'); if (img) img.src = settings.headerLogo; }
+  if (settings.headerDarkLogo) { const img = document.querySelector('#headerDarkLogoPreview img'); if (img) img.src = settings.headerDarkLogo; }
+  if (settings.heroLogo) { const img = document.querySelector('#heroLogoPreview img'); if (img) img.src = settings.heroLogo; }
+  if (settings.favicon) { const img = document.querySelector('#faviconPreview img'); if (img) img.src = settings.favicon; }
 
   if (settings.features) {
     document.getElementById('featuresLabel').value = settings.features.label || '';
@@ -202,10 +213,11 @@ async function uploadLogo(key) {
       headers: getAdminHeaders(),
       body: formData,
     });
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
     if (res.ok && data.success) {
       settings[key] = data.path;
-      document.querySelector('#' + previewMap[key] + ' img').src = data.path + '?t=' + Date.now();
+      const previewImg = document.querySelector('#' + previewMap[key] + ' img');
+      if (previewImg) previewImg.src = data.path + '?t=' + Date.now();
       if (!await saveSettings()) return;
       showToast('Logo uploaded');
     } else showToast(data.error || 'Upload failed.', true);
@@ -493,11 +505,18 @@ async function deleteTestimonial(i) {
 
 // ===== ABOUT =====
 async function saveAbout() {
+  let stats = [];
+  try {
+    stats = JSON.parse(document.getElementById('aboutStats').value || '[]');
+  } catch {
+    showToast('Invalid JSON in About Stats.', true);
+    return;
+  }
   settings.aboutSection = {
     label: document.getElementById('aboutLabel').value,
     title: document.getElementById('aboutTitle').value,
     desc: document.getElementById('aboutDesc').value,
-    stats: JSON.parse(document.getElementById('aboutStats').value || '[]'),
+    stats,
   };
   if (!await saveSettings()) return;
   showToast('About section saved');
@@ -505,12 +524,19 @@ async function saveAbout() {
 
 // ===== APP =====
 async function saveApp() {
+  let stats = [];
+  try {
+    stats = JSON.parse(document.getElementById('appStats').value || '[]');
+  } catch {
+    showToast('Invalid JSON in App Stats.', true);
+    return;
+  }
   settings.appSection = {
     label: document.getElementById('appLabel').value,
     title: document.getElementById('appTitle').value,
     desc: document.getElementById('appDesc').value,
     features: document.getElementById('appFeatures').value.split('\n').filter(f => f.trim()),
-    stats: JSON.parse(document.getElementById('appStats').value || '[]'),
+    stats,
   };
   if (!await saveSettings()) return;
   showToast('App section saved');
@@ -542,7 +568,7 @@ async function saveSettings() {
       headers: getAdminHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(settings),
     });
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
     if (!res.ok || !data.success) {
       showToast(data.error || 'Save failed.', true);
       return false;

@@ -60,6 +60,7 @@ type SettingsSchema = 'singleton' | 'id_data' | null;
 let dbPool: Pool | null = null;
 let dbAvailable = false;
 let dbLastAttemptAt = 0;
+let dbInitPromise: Promise<void> | null = null;
 let settingsSchema: SettingsSchema = null;
 
 function ensureDirs(): void {
@@ -205,15 +206,20 @@ let dbLastError: string | null = null;
 
 async function initDbIfConfigured(): Promise<void> {
   if (dbAvailable && dbPool) return;
-  const now = Date.now();
-  if (dbLastAttemptAt && now - dbLastAttemptAt < 15000) return;
-  dbLastAttemptAt = now;
-
-  const connStr = findDatabaseConnectionString();
-  if (!connStr) {
-    dbLastError = 'No PostgreSQL connection URI configured in environment.';
+  if (dbInitPromise) {
+    await dbInitPromise;
     return;
   }
+  const now = Date.now();
+  if (dbLastAttemptAt && now - dbLastAttemptAt < 15000) return;
+
+  dbInitPromise = (async () => {
+    dbLastAttemptAt = Date.now();
+    const connStr = findDatabaseConnectionString();
+    if (!connStr) {
+      dbLastError = 'No PostgreSQL connection URI configured in environment.';
+      return;
+    }
 
   try {
     const pool = new Pool({
@@ -296,6 +302,11 @@ async function initDbIfConfigured(): Promise<void> {
     dbAvailable = false;
     settingsSchema = null;
   }
+  })().finally(() => {
+    dbInitPromise = null;
+  });
+
+  await dbInitPromise;
 }
 
 async function readSettings(): Promise<JsonObject> {
@@ -350,7 +361,7 @@ async function writeSettings(nextSettings: JsonObject): Promise<JsonObject> {
   }
   const wroteFile = writeJsonFileSync(SETTINGS_FILE, nextSettings);
   if (!persisted && !wroteFile) {
-    throw new Error('Unable to persist settings.');
+    throw new Error('Database is not configured. Set DATABASE_URL in environment variables to save settings.');
   }
   return nextSettings;
 }
@@ -393,7 +404,7 @@ async function savePasswordHash(passwordHash: string): Promise<void> {
     updatedAt: new Date().toISOString(),
   });
   if (!persisted && !wroteFile) {
-    throw new Error('Unable to persist admin credentials.');
+    throw new Error('Database is not configured. Set DATABASE_URL in environment variables to update password.');
   }
 }
 
@@ -616,13 +627,23 @@ app.use('/api', (req, res, next) => {
 
 const rawJsonParser = express.json({ limit: '1mb' });
 const jsonParser = (req: Request, res: Response, next: NextFunction): void => {
-  if (req.body !== undefined && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+  if (Buffer.isBuffer(req.body)) {
+    try {
+      const raw = req.body.toString('utf8').trim();
+      req.body = raw ? JSON.parse(raw) : {};
+      next();
+    } catch {
+      res.status(400).json({ success: false, error: 'Invalid JSON payload.' });
+    }
+    return;
+  }
+  if (req.body !== undefined && typeof req.body === 'object') {
     next();
     return;
   }
   if (typeof req.body === 'string') {
     try {
-      req.body = JSON.parse(req.body);
+      req.body = req.body.trim() ? JSON.parse(req.body) : {};
       next();
     } catch {
       res.status(400).json({ success: false, error: 'Invalid JSON payload.' });
@@ -961,6 +982,53 @@ if (!process.env.VERCEL) {
     console.log(`Server running on http://0.0.0.0:${PORT}`);
     void initDbIfConfigured();
   });
+}
+
+export const vercelConfig = {
+  api: {
+    bodyParser: false,
+  },
+};
+
+export function vercelHandler(req: any, res: any) {
+  if (req && typeof req.url === 'string') {
+    try {
+      const parsed = new URL(req.url, 'http://localhost');
+      const subpath = parsed.searchParams.get('__path');
+      if (subpath !== null) {
+        parsed.searchParams.delete('__path');
+        const qs = parsed.searchParams.toString();
+        const cleanSubpath = subpath.replace(/^\/+/, '');
+        req.url = `/api/${cleanSubpath}${qs ? `?${qs}` : ''}`;
+      }
+    } catch {
+      // Keep original req.url if unparseable
+    }
+  }
+
+  // Ensure Express can read/assign req.query even if Vercel attached a getter-only descriptor
+  if (req) {
+    const queryDesc = Object.getOwnPropertyDescriptor(req, 'query');
+    if (queryDesc && queryDesc.get && !queryDesc.set && queryDesc.configurable) {
+      let existingQuery: any = undefined;
+      try {
+        existingQuery = req.query;
+      } catch {
+        existingQuery = undefined;
+      }
+      delete req.query;
+      if (existingQuery && typeof existingQuery === 'object' && !('__path' in existingQuery)) {
+        Object.defineProperty(req, 'query', {
+          value: existingQuery,
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        });
+      }
+    }
+  }
+
+  return app(req, res);
 }
 
 export default app;

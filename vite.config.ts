@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import { build as esbuild } from 'esbuild';
 
 function copyStaticMultiPageAssets() {
   const rootDir = process.cwd();
@@ -8,7 +9,7 @@ function copyStaticMultiPageAssets() {
 
   return {
     name: 'copy-static-multipage-assets',
-    closeBundle() {
+    async closeBundle() {
       const rootEntries = fs.readdirSync(rootDir, { withFileTypes: true });
       for (const entry of rootEntries) {
         if (entry.isFile() && entry.name.endsWith('.html') && entry.name !== 'index.html') {
@@ -29,6 +30,24 @@ function copyStaticMultiPageAssets() {
         fs.mkdirSync(dataOut, { recursive: true });
         fs.copyFileSync(siteSettingsSrc, path.join(dataOut, 'site-settings.json'));
       }
+
+      // Emit a pure Node ESM serverless bundle in api/index.mjs so Vercel
+      // never needs to invoke TypeScript 7 on extensionless server imports.
+      const apiDir = path.join(rootDir, 'api');
+      fs.mkdirSync(apiDir, { recursive: true });
+      await esbuild({
+        stdin: {
+          contents: "export { vercelConfig as config, vercelHandler as default } from './server.ts';",
+          resolveDir: rootDir,
+          loader: 'ts',
+        },
+        bundle: true,
+        platform: 'node',
+        format: 'esm',
+        target: 'node20',
+        packages: 'external',
+        outfile: path.join(apiDir, 'index.mjs'),
+      });
     },
   };
 }

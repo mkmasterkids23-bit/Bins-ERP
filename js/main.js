@@ -93,6 +93,7 @@ const initSmoothScroll = () => {
 // Header scroll effect
 const initHeaderScroll = () => {
   const header = document.querySelector('.header');
+  if (!header) return;
   window.addEventListener('scroll', () => {
     if (window.scrollY > 10) {
       header.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
