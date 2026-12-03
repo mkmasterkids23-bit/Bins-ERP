@@ -31,6 +31,10 @@ function copyStaticMultiPageAssets() {
         fs.copyFileSync(siteSettingsSrc, path.join(dataOut, 'site-settings.json'));
       }
 
+      const bundledSettingsJson = fs.existsSync(siteSettingsSrc)
+        ? fs.readFileSync(siteSettingsSrc, 'utf8')
+        : '{}';
+
       // Emit a pure Node ESM serverless bundle in api/index.js so Vercel
       // recognizes it as a standard JS function without invoking TypeScript 7.
       const apiDir = path.join(rootDir, 'api');
@@ -48,6 +52,7 @@ function copyStaticMultiPageAssets() {
         packages: 'external',
         define: {
           'process.env.IS_VERCEL_BUNDLE': '"1"',
+          'process.env.BUNDLED_SITE_SETTINGS_JSON': JSON.stringify(bundledSettingsJson),
         },
         outfile: path.join(apiDir, 'index.js'),
       });

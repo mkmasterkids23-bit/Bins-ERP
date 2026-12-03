@@ -83,6 +83,18 @@ function readJsonFileSync<T>(filePath: string, fallback: T): T {
   }
 }
 
+function getBundledDefaultSettings(): JsonObject {
+  const raw = process.env.BUNDLED_SITE_SETTINGS_JSON;
+  if (typeof raw === 'string' && raw.length > 0) {
+    try {
+      return JSON.parse(raw) as JsonObject;
+    } catch {
+      // Ignore malformed bundled fallback
+    }
+  }
+  return {};
+}
+
 function writeJsonFileSync(filePath: string, data: unknown): boolean {
   try {
     ensureDirs();
@@ -280,7 +292,7 @@ async function initDbIfConfigured(): Promise<void> {
     dbAvailable = true;
     dbLastError = null;
 
-    const defaultSettings = readJsonFileSync<JsonObject>(SETTINGS_FILE, {});
+    const defaultSettings = readJsonFileSync<JsonObject>(SETTINGS_FILE, getBundledDefaultSettings());
     if (settingsSchema === 'singleton') {
       const existing = await pool.query('SELECT settings FROM site_settings WHERE singleton = 1');
       if (!existing.rows.length && Object.keys(defaultSettings).length > 0) {
@@ -332,7 +344,7 @@ async function readSettings(): Promise<JsonObject> {
       // Fall back to file
     }
   }
-  return readJsonFileSync<JsonObject>(SETTINGS_FILE, {});
+  return readJsonFileSync<JsonObject>(SETTINGS_FILE, getBundledDefaultSettings());
 }
 
 async function writeSettings(nextSettings: JsonObject): Promise<JsonObject> {
